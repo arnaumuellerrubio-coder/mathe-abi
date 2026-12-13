@@ -34,3 +34,10 @@
 - Generatoren des Zufallstrainers: http://localhost:8123/tests/pruefung.html
 - Der Browser cached JS/CSS hartnäckig: nach Änderungen mit `fetch(datei, {cache:'reload'})` oder Cmd+Shift+R neu laden
 - Node ist auf diesem Mac nicht installiert
+
+## Veröffentlichen
+- Online: https://arnaumuellerrubio-coder.github.io/mathe-abi/ (GitHub Pages, Repo `arnaumuellerrubio-coder/mathe-abi`, öffentlich, Branch `main`)
+- Update hochladen: nach Nachrechnen + Handy-Check `git add -A && git commit -m "…" && git push` – nur wenn der Nutzer es möchte
+- GitHub-CLI liegt (ohne Installation) unter `~/.local/share/gh-cli/gh_2.107.0_macOS_arm64/bin/gh`; Git nutzt es nur in diesem Repo als Credential-Helper
+- Commits laufen über die noreply-Adresse von GitHub (lokal gesetzt), nicht über die private Mail
+- `.nojekyll` nicht löschen: Sonst wandelt Pages die `.md`-Dateien mit Front-Matter in HTML um und die App findet ihre Inhalte nicht
