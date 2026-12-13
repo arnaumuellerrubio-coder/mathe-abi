@@ -36,7 +36,16 @@
       "id": "geometrie",
       "titel": "Analytische Geometrie / Lineare Algebra",
       "beschreibung": "Vektoren, Geraden, Ebenen, Matrizen.",
-      "bloecke": []
+      "bloecke": [
+        "geometrie/vektoren-grundlagen.md",
+        "geometrie/linearkombinationen-lgs.md",
+        "geometrie/geraden.md",
+        "geometrie/lage-geraden.md",
+        "geometrie/skalarprodukt-winkel.md",
+        "geometrie/ebenen.md",
+        "geometrie/lage-ebenen.md",
+        "geometrie/abstaende.md"
+      ]
     }
   ]
 }

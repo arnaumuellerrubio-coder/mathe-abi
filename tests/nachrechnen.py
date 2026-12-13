@@ -1053,7 +1053,471 @@ def rekonstruktion():
     return r
 
 
+# ---------- Geometrie: Vektoren exakt mit Brüchen ----------
+
+def vek(*k):
+    return tuple(F(x) for x in k)
+
+
+def vplus(a, b): return tuple(x + y for x, y in zip(a, b))
+def vminus(a, b): return tuple(x - y for x, y in zip(a, b))
+def vmal(r, a): return tuple(F(r) * x for x in a)
+def skalar(a, b): return sum(x * y for x, y in zip(a, b))
+def betrag2(a): return skalar(a, a)
+
+
+def betrag(a):
+    """Exakt, wenn die Wurzel aufgeht, sonst als gerundeter Dezimalwert."""
+    from math import sqrt
+    try:
+        return wurzel_exakt(betrag2(a), F(1, 2))
+    except ValueError:
+        return dez(sqrt(betrag2(a)))
+
+
+def kollinear(a, b):
+    """-> Faktor r mit b = r·a, sonst None (a ≠ 0)."""
+    i = next(k for k, x in enumerate(a) if x != 0)
+    r = b[i] / a[i]
+    return r if vmal(r, a) == tuple(b) else None
+
+
+def komponenten(name, v):
+    return {f"{name}{i + 1}": x for i, x in enumerate(v)}
+
+
+def vektoren_grundlagen():
+    r = {}
+    A, B = vek(1, 2, 3), vek(4, 6, 3)
+    AB = vminus(B, A)
+    r["beispiel"] = {**komponenten("AB", AB), "laenge": betrag(AB), "M1": vmal(F(1, 2), vplus(A, B))[0]}
+
+    A, B = vek(2, -1, 0), vek(5, 3, 12)
+    AB = vminus(B, A)
+    assert vminus(A, B) == vmal(-1, AB)
+    r["verbindung"] = {**komponenten("AB", AB), "abstand": betrag(AB),
+                       **komponenten("M", vmal(F(1, 2), vplus(A, B)))}
+
+    a, b = vek(1, -2, 2), vek(3, 0, -4)
+    r["rechnen"] = {**komponenten("s", vplus(a, b)), **komponenten("d", vminus(vmal(2, a), b)),
+                    "betrag_a": betrag(a), "betrag_b": betrag(b)}
+
+    k = kollinear(vek(2, -4, 6), vek(-3, 6, -9))
+    r["kollinear"] = {"a_kollinear": k is not None, "r": k,
+                      "b_kollinear": kollinear(vek(1, 2, 3), vek(2, 4, 5)) is not None}
+
+    A, B, C = vek(1, 0, 2), vek(4, 1, 2), vek(5, 4, 3)
+    D = vplus(A, vminus(C, B))
+    assert vminus(B, A) == vminus(C, D)            # AB = DC
+    S = vmal(F(1, 2), vplus(A, C))
+    assert S == vmal(F(1, 2), vplus(B, D))
+    r["parallelogramm"] = {**komponenten("D", D), **komponenten("S", S)}
+
+    A, B, C = vek(1, 1, 1), vek(3, 2, 3), vek(5, 1, 1)
+    s = [betrag(vminus(B, A)), betrag(vminus(C, B)), betrag(vminus(C, A))]
+    r["dreieck"] = {"AB": s[0], "BC": s[1], "AC": s[2], "umfang": sum(s),
+                    "gleichschenklig": len(set(s)) == 2}
+
+    A, E, G = vek(0, 0, 0), vek(0, 0, 4), vek(4, 4, 4)
+    M = vmal(F(1, 2), vplus(E, G))
+    r["wuerfel"] = {"raumdiagonale": betrag(vminus(G, A)), "M3": M[2], "abstand_AM": betrag(vminus(M, A))}
+    return r
+
+
+def rang(M):
+    M = [[F(x) for x in z] for z in M]
+    rg, spalten = 0, len(M[0])
+    for s in range(spalten):
+        p = next((z for z in range(rg, len(M)) if M[z][s] != 0), None)
+        if p is None:
+            continue
+        M[rg], M[p] = M[p], M[rg]
+        for z in range(len(M)):
+            if z != rg and M[z][s] != 0:
+                q = M[z][s] / M[rg][s]
+                M[z] = [u - q * v for u, v in zip(M[z], M[rg])]
+        rg += 1
+    return rg
+
+
+def loesbarkeit(A, b):
+    """'eindeutig' | 'keine' | 'unendlich' (über Rang von A und erweiterter Matrix)."""
+    ra, rb = rang(A), rang([z + [y] for z, y in zip(A, b)])
+    if ra < rb:
+        return "keine"
+    return "eindeutig" if ra == len(A[0]) else "unendlich"
+
+
+def linearkombination(a, b, c):
+    """r, s mit c = r·a + s·b oder None (3 Gleichungen, 2 Unbekannte)."""
+    A = [[a[i], b[i]] for i in range(3)]
+    if loesbarkeit(A, list(c)) != "eindeutig":
+        return None
+    for i, j in [(0, 1), (0, 2), (1, 2)]:
+        try:
+            r, s = loese_lgs([A[i], A[j]], [c[i], c[j]])
+            return r, s
+        except StopIteration:
+            continue
+
+
+def linearkombinationen_lgs():
+    r = {}
+    A = [[1, 1, 1], [2, -1, 1], [1, 2, -1]]
+    x = loese_lgs(A, [6, 3, 2])
+    r["beispiel"] = dict(zip("xyz", x))
+
+    x = loese_lgs([[1, 2, -1], [2, 1, 1], [-1, 1, 2]], [1, 5, 4])
+    r["gauss"] = dict(zip("xyz", x))
+
+    a, b = vek(1, 1, 2), vek(2, -1, 1)
+    rs = linearkombination(a, b, vek(5, -1, 4))
+    assert vplus(vmal(rs[0], a), vmal(rs[1], b)) == vek(5, -1, 4)
+    r["linearkombination"] = {"r": rs[0], "s": rs[1],
+                              "d_darstellbar": linearkombination(a, b, vek(1, 2, 4)) is not None}
+
+    A = [[1, 1, 1], [1, -1, 2], [2, 0, 3]]
+    pa, pb = loesbarkeit(A, [2, 1, 4]), loesbarkeit(A, [2, 1, 3])
+    # angegebene Lösungsschar prüfen
+    for t in (F(0), F(1), F(-2), F(7, 3)):
+        x = (F(3, 2) - F(3, 2) * t, F(1, 2) + F(1, 2) * t, t)
+        assert all(sum(k * v for k, v in zip(z, x)) == w for z, w in zip(A, [2, 1, 3]))
+    r["loesbarkeit"] = {"a_loesbar": pa != "keine", "b_unendlich": pb == "unendlich"}
+
+    a, b = vek(1, 0, 2), vek(0, 1, 1)
+    abh = lambda c: rang([list(a), list(b), list(c)]) < 3
+    r["abhaengig"] = {"a_abhaengig": abh(vek(2, 3, 7)), "b_abhaengig": abh(vek(2, 3, 6))}
+
+    x = loese_lgs([[3, 2, 1], [1, 3, 2], [2, 1, 4]], [F("7.2"), F("6.9"), F("6.3")])
+    r["kiosk"] = dict(zip("xyz", x))
+
+    A = lambda a: [[1, 1, 1], [1, 2, 3], [1, 3, a]]
+    krit = [a for a in range(-20, 21) if loesbarkeit(A(a), [1, 2, 3]) != "eindeutig"]
+    (ak,) = krit
+    loes = {tuple(loese_lgs(A(a), [1, 2, 3])) for a in (-3, 0, 1, 4, 6, 10, F(1, 2))}
+    (x,) = loes                                    # für alle a ≠ 5 dieselbe Lösung
+    r["parameter"] = {"a_krit": F(ak), "unendlich": loesbarkeit(A(ak), [1, 2, 3]) == "unendlich",
+                      **dict(zip("xyz", x))}
+    return r
+
+
+def auf_gerade(p, a, u):
+    """r mit p = a + r·u oder None."""
+    return kollinear(u, vminus(p, a))
+
+
+def geraden():
+    from math import sqrt
+    r = {}
+    A, B = vek(1, 2, 3), vek(3, 3, 1)
+    u = vminus(B, A)
+    r["beispiel"] = {**komponenten("u", u), "r_P": auf_gerade(vek(5, 4, -1), A, u),
+                     "q_auf": auf_gerade(vek(3, 3, 2), A, u) is not None}
+
+    A, B = vek(2, 0, 1), vek(4, 3, -1)
+    u = vminus(B, A)
+    P, Q = vplus(A, vmal(2, u)), vplus(A, vmal(-1, u))
+    r["aufstellen"] = {**komponenten("u", u), "P1": P[0], "P3": P[2], "Q2": Q[1]}
+
+    a, u = vek(1, -1, 2), vek(2, 1, 3)
+    rp = auf_gerade(vek(5, 1, 8), a, u)
+    r["punktprobe"] = {"p_auf": rp is not None, "r_P": rp, "q_auf": auf_gerade(vek(3, 0, 4), a, u) is not None}
+
+    A, B = vek(1, 2, 0), vek(7, -1, 6)
+    u = vminus(B, A)
+    T = vplus(A, vmal(F(1, 3), u))
+    rc, rd = auf_gerade(vek(4, F(1, 2), 3), A, u), auf_gerade(vek(9, -2, 8), A, u)
+    r["strecke"] = {**komponenten("T", T), "c_strecke": rc is not None and 0 <= rc <= 1,
+                    "d_gerade": rd is not None, "d_strecke": rd is not None and 0 <= rd <= 1}
+
+    a, u = vek(1, 2, 4), vek(1, -1, 2)
+    def spur(i):
+        t = -a[i] / u[i]
+        return vplus(a, vmal(t, u))
+    s12, s13, s23 = spur(2), spur(1), spur(0)
+    r["spurpunkte"] = {"S12_1": s12[0], "S12_2": s12[1], "S13_1": s13[0], "S13_3": s13[2],
+                       "S23_2": s23[1], "S23_3": s23[2]}
+
+    P, Q = vek(10, 20, 3), vek(16, 28, F(7, 2))
+    u = vminus(Q, P)
+    t6 = (6 - P[2]) / u[2]
+    ort = vplus(P, vmal(t6, u))
+    T = vek(40, 60, 0)
+    t1, t2 = (T[0] - P[0]) / u[0], (T[1] - P[1]) / u[1]
+    r["flugbahn"] = {"v": F(round(sqrt(betrag2(u)) * 60)), "t_6": t6, "ort1": ort[0], "ort2": ort[1],
+                     "ueber_turm": t1 == t2, "hoehe": P[2] + t1 * u[2]}
+
+    a, u = vek(1, 2, 3), vek(2, 1, 2)
+    loes = [z for z in range(-20, 21) if auf_gerade(vek(5, z, 7), a, u) is not None]
+    (aw,) = loes
+    r["parameter"] = {"a": F(aw), "r_moeglich": any(auf_gerade(vek(5, F(z, 4), 8), a, u) is not None
+                                                     for z in range(-200, 201))}
+    return r
+
+
+def lage_geraden(a, u, b, v):
+    """-> ('identisch'|'parallel'|'schneidend'|'windschief', (r, s) oder None)"""
+    if kollinear(u, v) is not None:
+        return ("identisch" if auf_gerade(b, a, u) is not None else "parallel"), None
+    rs = linearkombination(u, vmal(-1, v), vminus(b, a))
+    return ("schneidend", rs) if rs else ("windschief", None)
+
+
+def lage_geraden_block():
+    from math import sqrt
+    r = {}
+    a, u, b, v = vek(1, 0, 2), vek(1, 2, -1), vek(0, 1, 0), vek(2, 1, 1)
+    art, (rr, ss) = lage_geraden(a, u, b, v)
+    assert art == "schneidend"
+    r["beispiel"] = {"r": rr, "s": ss, **komponenten("S", vplus(a, vmal(rr, u)))}
+
+    a, u = vek(1, 2, 3), vek(2, -1, 4)
+    r["parallel"] = {"h_identisch": lage_geraden(a, u, vek(5, 0, 11), vek(-4, 2, -8))[0] == "identisch",
+                     "k_identisch": lage_geraden(a, u, vek(0, 0, 0), u)[0] == "identisch"}
+
+    a, u, b, v = vek(1, 1, 0), vek(1, -1, 2), vek(2, -3, 3), vek(1, 2, 1)
+    art, (rr, ss) = lage_geraden(a, u, b, v)
+    S = vplus(a, vmal(rr, u))
+    assert S == vplus(b, vmal(ss, v))
+    r["schnittpunkt"] = komponenten("S", S)
+
+    a, u, b, v = vek(1, 0, 0), vek(1, 1, 0), vek(0, 1, 1), vek(1, -1, 1)
+    art, _ = lage_geraden(a, u, b, v)
+    r["windschief"] = {"kollinear": kollinear(u, v) is not None, "schnittpunkt": art == "schneidend"}
+
+    a, u, b, v = vek(0, 0, 5), vek(4, 3, 0), vek(20, 0, 6), vek(-2, 6, F(-1, 2))
+    art, (t1, t2) = lage_geraden(a, u, b, v)
+    S = vplus(a, vmal(t1, u))
+    p1, p2 = vplus(a, vmal(3, u)), vplus(b, vmal(3, v))
+    r["flugzeuge"] = {**komponenten("S", S), "kollision": t1 == t2, "abstand": dez(sqrt(betrag2(vminus(p1, p2))))}
+
+    a, u, v = vek(1, 2, 0), vek(1, 0, 1), vek(0, 1, 1)
+    loes = [z for z in range(-20, 21) if lage_geraden(a, u, vek(3, z, 2), v)[0] == "schneidend"]
+    (aw,) = loes
+    _, (rr, _) = lage_geraden(a, u, vek(3, aw, 2), v)
+    assert all(lage_geraden(a, u, vek(3, z, 2), v)[0] == "windschief" for z in (-5, 0, 1, 3, F(5, 2)))
+    r["parameter"] = {"a": F(aw), **komponenten("S", vplus(a, vmal(rr, u)))}
+    return r
+
+
+def kreuz(a, b):
+    return (a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0])
+
+
+def winkel(a, b, gerade=False):
+    """Winkel in Grad (gerundet als Bruch über dez); bei Geraden mit Betrag."""
+    from math import acos, degrees, sqrt
+    sp = skalar(a, b)
+    if gerade:
+        sp = abs(sp)
+    return degrees(acos(float(sp) / sqrt(float(betrag2(a) * betrag2(b)))))
+
+
+def winkel_wert(w):
+    """Ganze Gradzahlen exakt, sonst gerundet."""
+    return F(round(w)) if abs(w - round(w)) < 1e-9 else dez(w)
+
+
+def skalarprodukt_winkel():
+    from math import sqrt
+    r = {}
+    a, b = vek(1, 2, 2), vek(2, -1, 2)
+    r["beispiel"] = {"skalarprodukt": skalar(a, b), "cos": skalar(a, b) / wurzel_exakt(betrag2(a) * betrag2(b), F(1, 2)),
+                     "winkel": winkel_wert(winkel(a, b))}
+
+    sa, sb = skalar(vek(3, -1, 2), vek(1, 4, F(1, 2))), skalar(vek(2, 1, -2), vek(1, 3, 2))
+    r["orthogonal"] = {"a_sp": sa, "a_orthogonal": sa == 0, "b_sp": sb, "b_orthogonal": sb == 0}
+
+    r["winkel"] = {"a_winkel": winkel_wert(winkel(vek(1, 0, 1), vek(0, 1, 1))),
+                   "b_winkel": winkel_wert(winkel(vek(2, 2, 1), vek(4, 0, -3)))}
+
+    (aw,) = [z for z in range(-20, 21) if skalar(vek(2, z, 3), vek(1, 4, -2)) == 0]
+    u, v = vek(1, 0, 2), vek(0, 1, -1)
+    n = kreuz(u, v)
+    assert skalar(n, u) == 0 == skalar(n, v)
+    r["senkrecht"] = {"a": F(aw), **komponenten("n", n)}
+
+    A, B, C = vek(1, 0, 0), vek(3, 2, 1), vek(1, 3, 4)
+    al = winkel(vminus(B, A), vminus(C, A))
+    be = winkel(vminus(A, B), vminus(C, B))
+    ga = winkel(vminus(A, C), vminus(B, C))                 # direkt, nicht über Winkelsumme
+    assert abs(al + be + ga - 180) < 1e-9
+    r["dreieck"] = {"alpha": dez(al), "beta": dez(be), "gamma": dez(ga)}
+
+    u, v = vek(1, -1, 2), vek(1, 2, 1)
+    w = kreuz(u, v)
+    assert skalar(w, u) == 0 == skalar(w, v)
+    r["schnittwinkel"] = {"winkel": dez(winkel(u, v, gerade=True)), **komponenten("w", w)}
+
+    r["flaeche"] = {"A": dez(sqrt(float(betrag2(kreuz(vminus(B, A), vminus(C, A))))) / 2)}
+    return r
+
+
+def kuerze(n):
+    """Normalenvektor durch den ggT teilen (ganzzahlige Einträge)."""
+    from math import gcd
+    g = 0
+    for x in n:
+        g = gcd(g, int(x))
+    return tuple(x / g for x in n) if g else n
+
+
+def ebene_aus_punkten(A, B, C):
+    """-> (n, d) der Koordinatenform, n gekürzt; prüft alle drei Punkte."""
+    n = kuerze(kreuz(vminus(B, A), vminus(C, A)))
+    d = skalar(n, A)
+    assert skalar(n, B) == d == skalar(n, C)
+    return n, d
+
+
+def in_ebene(P, n, d): return skalar(n, P) == d
+
+
+def ebenen():
+    r = {}
+    n, d = ebene_aus_punkten(vek(1, 0, 2), vek(3, 1, 2), vek(1, 2, 3))
+    r["beispiel"] = {**komponenten("n", n), "d": d}
+
+    n, d = vek(2, 1, -1), F(4)
+    r["punktprobe"] = {"p_in_E": in_ebene(vek(1, 3, 1), n, d), "q_in_E": in_ebene(vek(0, 0, -4), n, d),
+                       "r_in_E": in_ebene(vek(2, 1, 0), n, d)}
+
+    r["normalenform"] = {"d": skalar(vek(2, -1, 1), vek(1, 2, 3))}
+
+    n, d = vek(2, 3, 6), F(12)
+    r["spurpunkte"] = {f"s{i + 1}": d / n[i] for i in range(3)}
+
+    a, u, v = vek(2, 1, 0), vek(1, 0, 1), vek(0, 2, 1)
+    n = vmal(-1, kuerze(kreuz(u, v)))
+    d = skalar(n, a)
+    for rr, ss in [(1, 1), (-2, 3), (F(1, 2), 5)]:
+        assert in_ebene(vplus(a, vplus(vmal(rr, u), vmal(ss, v))), n, d)
+    r["umrechnen"] = {**komponenten("n", n), "d": d}
+
+    n, d = vek(1, 2, 2), F(6)
+    sp = [vmal(d / n[i], tuple(F(1) if j == i else F(0) for j in range(3))) for i in range(3)]
+    u, v = vminus(sp[1], sp[0]), vminus(sp[2], sp[0])
+    assert skalar(u, n) == 0 == skalar(v, n) and in_ebene(sp[0], n, d) and kollinear(u, v) is None
+    r["zurueck"] = {"s1": sp[0][0], "s2": sp[1][1], "s3": sp[2][2]}
+
+    n, d = ebene_aus_punkten(vek(0, 0, 4), vek(10, 0, 4), vek(10, 3, 6))
+    if n[2] < 0:
+        n, d = vmal(-1, n), -d
+    h = (d - n[0] * 2 - n[1] * 1) / n[2]
+    r["dach"] = {"n2": n[1], "n3": n[2], "d": d, "p_auf": in_ebene(vek(5, F(3, 2), 5), n, d), "hoehe": h}
+    return r
+
+
+def gerade_ebene(a, u, n, d):
+    """-> ('schnitt', t) | ('parallel', None) | ('in', None)"""
+    k, c = skalar(n, u), skalar(n, a)
+    if k == 0:
+        return ("in" if c == d else "parallel"), None
+    return "schnitt", (d - c) / k
+
+
+def lage_ebenen():
+    from math import sqrt, asin, acos, degrees
+    r = {}
+    n, d = vek(1, -2, 4), F(9)
+    _, t = gerade_ebene(vek(0, 0, 0), vek(1, 1, 1), n, d)
+    r["beispiel"] = {"t": t, "S1": t}
+
+    n, d = vek(2, 1, -1), F(4)
+    a, u = vek(0, 1, 1), vek(1, 1, 1)
+    _, t = gerade_ebene(a, u, n, d)
+    r["durchstoss"] = komponenten("S", vplus(a, vmal(t, u)))
+
+    n, d = vek(1, 1, 1), F(6)
+    r["parallel"] = {"g_parallel": gerade_ebene(vek(1, 1, 1), vek(1, -1, 0), n, d)[0] == "parallel",
+                     "h_in_E": gerade_ebene(vek(2, 2, 2), vek(1, 0, -1), n, d)[0] == "in"}
+
+    n, u = vek(2, 1, 2), vek(1, 0, 1)
+    r["winkel"] = {"winkel": dez(degrees(asin(abs(float(skalar(n, u))) / sqrt(float(betrag2(n) * betrag2(u))))))}
+
+    n1, n2 = vek(1, 1, 1), vek(1, -1, 0)
+    # Schnittgerade über das LGS: x2 = t frei; zwei Punkte (t = 0, t = 1) bestimmen
+    pkt = lambda t: tuple(loese_lgs([[1, 1], [1, 0]], [3 - t, 1 + t]))   # Unbekannte x1, x3 bei x2 = t
+    p0 = (pkt(0)[0], F(0), pkt(0)[1])
+    p1 = (pkt(1)[0], F(1), pkt(1)[1])
+    u = vminus(p1, p0)
+    assert kollinear(u, kreuz(n1, n2)) is not None and skalar(n1, p0) == 3 and skalar(n2, p0) == 1
+    r["schnittgerade"] = komponenten("u", u)
+
+    n, e = vek(0, -2, 3), vek(0, 0, 1)
+    w = degrees(acos(abs(float(skalar(n, e))) / sqrt(float(betrag2(n) * betrag2(e)))))
+    r["dachneigung"] = {"winkel": dez(w), "x2": (F(12) - 3 * 4) / -2}
+
+    P, v = vek(4, 2, 6), vek(-1, -1, -2)
+    _, tb = gerade_ebene(P, v, vek(0, 0, 1), F(0))
+    _, tw = gerade_ebene(P, v, vek(1, 0, 1), F(4))
+    bo, wa = vplus(P, vmal(tb, v)), vplus(P, vmal(tw, v))
+    r["schatten"] = {"boden1": bo[0], "boden2": bo[1], "wand1": wa[0], "wand3": wa[2], "auf_wand": 0 < tw < tb}
+    return r
+
+
+def abstand_punkt_ebene(P, n, d):
+    from math import sqrt
+    z = abs(skalar(n, P) - d)
+    try:
+        return z / wurzel_exakt(betrag2(n), F(1, 2))
+    except ValueError:
+        return dez(float(z) / sqrt(float(betrag2(n))))
+
+
+def abstaende():
+    from math import sqrt
+    r = {}
+    r["beispiel"] = {"abstand": abstand_punkt_ebene(vek(3, 1, 5), vek(2, 1, 2), F(4))}
+
+    n, d = vek(1, -2, 2), F(1)
+    r["punkt-ebene"] = {"d_P": abstand_punkt_ebene(vek(4, 1, 5), n, d), "d_Q": abstand_punkt_ebene(vek(1, 0, 0), n, d)}
+
+    n = vek(2, -1, 2)
+    Q = vek(0, -3, 0)
+    assert skalar(n, Q) == 3
+    r["parallele-ebenen"] = {"abstand": abstand_punkt_ebene(Q, n, F(12))}
+
+    P, n, d = vek(4, 1, 5), vek(2, 1, 2), F(1)
+    _, t = gerade_ebene(P, n, n, d)
+    Fp = vplus(P, vmal(t, n))
+    r["lotfusspunkt"] = {**komponenten("F", Fp), "abstand": betrag(vminus(P, Fp)),
+                         "P1": vplus(P, vmal(2 * t, n))[0]}
+    assert betrag(vminus(P, Fp)) == abstand_punkt_ebene(P, n, d)
+
+    P, a, u = vek(3, 4, 2), vek(1, 0, 0), vek(1, 1, 0)
+    t = skalar(vminus(P, a), u) / betrag2(u)          # Projektion
+    Fp = vplus(a, vmal(t, u))
+    assert skalar(vminus(P, Fp), u) == 0
+    r["punkt-gerade"] = {"F1": Fp[0], "F2": Fp[1], "abstand": dez(sqrt(float(betrag2(vminus(P, Fp)))))}
+
+    A, B, C, S = vek(4, 0, 0), vek(0, 4, 0), vek(0, 0, 2), vek(4, 4, 4)
+    n, d = ebene_aus_punkten(A, B, C)
+    h2 = (skalar(n, S) - d) ** 2 / betrag2(n)                   # h² exakt
+    G2 = betrag2(kreuz(vminus(B, A), vminus(C, A))) / 4          # G² exakt
+    V = wurzel_exakt(G2 * h2, F(1, 2)) / 3
+    r["pyramide"] = {"h": dez(sqrt(float(h2))), "G": dez(sqrt(float(G2))), "V": V}
+
+    a, u, b, v = vek(1, 0, 0), vek(1, 1, 0), vek(0, 1, 1), vek(1, -1, 1)
+    n = kreuz(u, v)
+    dd = abs(float(skalar(vminus(b, a), n))) / sqrt(float(betrag2(n)))
+    # Gegenprobe: minimaler Abstand numerisch über ein Raster der Parameter
+    best = min(sqrt(float(betrag2(vminus(vplus(a, vmal(F(i, 20), u)), vplus(b, vmal(F(j, 20), v))))))
+               for i in range(-60, 61) for j in range(-60, 61))
+    assert abs(best - dd) < 0.01
+    r["windschief"] = {"abstand": dez(dd)}
+    return r
+
+
 RECHNUNGEN = {
+    "geometrie/abstaende.md": abstaende,
+    "geometrie/lage-ebenen.md": lage_ebenen,
+    "geometrie/ebenen.md": ebenen,
+    "geometrie/skalarprodukt-winkel.md": skalarprodukt_winkel,
+    "geometrie/lage-geraden.md": lage_geraden_block,
+    "geometrie/geraden.md": geraden,
+    "geometrie/linearkombinationen-lgs.md": linearkombinationen_lgs,
+    "geometrie/vektoren-grundlagen.md": vektoren_grundlagen,
     "analysis/rekonstruktion.md": rekonstruktion,
     "analysis/extremwertprobleme.md": extremwertprobleme,
     "analysis/wachstum-zerfall.md": wachstum_zerfall,

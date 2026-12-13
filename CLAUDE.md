@@ -21,7 +21,7 @@
 ## Regeln
 - Jede Lösung muss stimmen. Jede Aufgabe bekommt `<!-- pruefen: name = wert -->`-Zeilen. Für jeden Block gehört eine unabhängige Rechnung in `tests/nachrechnen.py` (exakt mit `Fraction`, ausgehend von den Aufgabenangaben, nicht vom Lösungsweg). Vor dem Abschluss laufen lassen. Für Analysis gibt es Polynom-Helfer (`poly`, `abl`, `extrema`); Extrema dort per Vorzeichenwechsel bestimmen, nicht per $f''$.
 - Bei unsicheren Lösungen `.unsicher` setzen und dem Nutzer sagen.
-- Lange Formelketten mit `\begin{aligned}` umbrechen; auf 375 px Breite prüfen, dass nichts seitlich scrollt. Vorzeichentabellen hochkant (Zeile pro Intervall), nicht quer.
+- Lange Formelketten mit `\begin{aligned}` umbrechen; auf 375 px Breite prüfen, dass nichts seitlich scrollt. Vorzeichentabellen hochkant (Zeile pro Intervall), nicht quer. Spaltenvektoren (`pmatrix`): höchstens zwei Vektoren bzw. eine Vektorgleichung pro Formelzeile.
 - Aufgaben-IDs nie umbenennen: Sie sind die Schlüssel für den gespeicherten Fortschritt.
 - Apple-Pencil-Schreibfläche ist geplant: als Aufgaben-Erweiterung (`MatheBuch.registriereAufgabenErweiterung`) in eigener Datei, vor `app.js` eingebunden, Zeichnungen lokal unter `<block>/<aufgabe>` speichern.
 - Keine Aufgabentexte aus bettermarks oder Schulbüchern übernehmen; nur eigene Aufgaben.

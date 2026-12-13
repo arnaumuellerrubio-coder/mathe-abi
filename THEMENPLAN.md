@@ -43,14 +43,14 @@ Ein Themenblock entspricht ungefähr einer Doppelstunde: Erklärung, Formeln, ei
 | ✅ | **Q2.1** Wachstum und Zerfall | `analysis/wachstum-zerfall.md` | Exponentialfunktionen bei Wachstums- und Zerfallsprozessen, Integration im Kontext |
 | ✅ | **Q2.1** Extremwertprobleme | `analysis/extremwertprobleme.md` | Optimieren mit Nebenbedingung, geometrische Kontexte, auch mit e- und Wurzelfunktionen |
 | ✅ | **Q2.1** Funktionen rekonstruieren | `analysis/rekonstruktion.md` | Steckbriefaufgaben, Funktion aus Graph, 4. Grad, Biegelinien |
-| ⬜ | **Q2.2** Punkte und Vektoren im Raum | `geometrie/vektoren-grundlagen.md` | 3D-Koordinatensystem, Vektoren, Betrag, Addition, Vielfache, Kollinearität |
-| ⬜ | **Q2.2** Linearkombinationen und LGS | `geometrie/linearkombinationen-lgs.md` | Linearkombinationen, Vektorgleichungen, Gauß-Verfahren, geometrische Probleme |
-| ⬜ | **Q2.3** Geraden | `geometrie/geraden.md` | Parametergleichung, Punktprobe, Strecken, Spurpunkte |
-| ⬜ | **Q2.3** Lage von Geraden | `geometrie/lage-geraden.md` | parallel, identisch, schneidend, windschief; Schnittpunkt |
-| ⬜ | **Q2.3** Ebenen | `geometrie/ebenen.md` | Parameter-, Normalen- und Koordinatenform, Umrechnen, Punktprobe |
-| ⬜ | **Q2.3** Lage mit Ebenen | `geometrie/lage-ebenen.md` | Gerade–Ebene (Schnittpunkt), Ebene–Ebene (Schnittgerade), Schnittfiguren im Würfel |
-| ⬜ | **Q2.3** Skalarprodukt und Winkel | `geometrie/skalarprodukt-winkel.md` | Orthogonalität, Winkel zwischen Vektoren, Geraden und Ebenen |
-| ⬜ | **Q2.3** Abstände | `geometrie/abstaende.md` | Lotfußpunktverfahren, Hessesche Normalform, Pyramidenhöhe und -volumen |
+| ✅ | **Q2.2** Punkte und Vektoren im Raum | `geometrie/vektoren-grundlagen.md` | 3D-Koordinatensystem, Vektoren, Betrag, Addition, Vielfache, Kollinearität |
+| ✅ | **Q2.2** Linearkombinationen und LGS | `geometrie/linearkombinationen-lgs.md` | Linearkombinationen, Vektorgleichungen, Gauß-Verfahren, geometrische Probleme |
+| ✅ | **Q2.3** Geraden | `geometrie/geraden.md` | Parametergleichung, Punktprobe, Strecken, Spurpunkte |
+| ✅ | **Q2.3** Lage von Geraden | `geometrie/lage-geraden.md` | parallel, identisch, schneidend, windschief; Schnittpunkt |
+| ✅ | **Q2.3** Skalarprodukt und Winkel | `geometrie/skalarprodukt-winkel.md` | Orthogonalität, Winkel zwischen Vektoren, Geraden und Ebenen |
+| ✅ | **Q2.3** Ebenen | `geometrie/ebenen.md` | Parameter-, Normalen- und Koordinatenform, Umrechnen, Punktprobe |
+| ✅ | **Q2.3** Lage mit Ebenen | `geometrie/lage-ebenen.md` | Gerade–Ebene (Schnittpunkt), Ebene–Ebene (Schnittgerade), Schnittfiguren im Würfel |
+| ✅ | **Q2.3** Abstände | `geometrie/abstaende.md` | Lotfußpunktverfahren, Hessesche Normalform, Pyramidenhöhe und -volumen |
 
 ## Q3 – Stochastik
 
