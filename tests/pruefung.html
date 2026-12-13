@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Generator-Prüfung</title>
+  <style>
+    body { font: 15px/1.5 ui-monospace, Menlo, monospace; margin: 24px; background: #fff; color: #111; }
+    .ok { color: #1d6f48; } .nein { color: #a32b2b; white-space: pre-wrap; }
+  </style>
+</head>
+<body>
+  <h1>Generator-Prüfung</h1>
+  <p>Ruft jeden Generator <span id="n"></span>-mal auf und prüft Form und Text. Durchläufe per <code>?n=5000</code>.</p>
+  <div id="ausgabe">läuft …</div>
+  <script src="../js/kern.js"></script>
+  <script src="../themen/manifest.js"></script>
+  <script>
+  (async function () {
+    const MT = window.MatheTrainer;
+    const n = Number(new URLSearchParams(location.search).get('n')) || 1000;
+    document.getElementById('n').textContent = n;
+    const aus = document.getElementById('ausgabe');
+    const zeilen = [];
+    const zeile = (klasse, text) => { const d = document.createElement('div'); d.className = klasse; d.textContent = text; zeilen.push(d); };
+    window.addEventListener('error', (e) => zeile('nein', `✗ Ladefehler: ${e.message} (${e.filename})`));
+
+    for (const src of MT.manifest) {
+      await new Promise((ok) => {
+        const s = document.createElement('script');
+        s.src = '../' + src;
+        s.onload = ok;
+        s.onerror = () => { zeile('nein', `✗ Nicht gefunden: ${src}`); ok(); };
+        document.body.appendChild(s);
+      });
+    }
+
+    const verboten = /NaN|undefined|Infinity|\[object Object\]|null/;
+    let fehler = 0, themen = 0;
+    for (const kurs of MT.kurse.values()) for (const modul of kurs.module) for (const t of modul.themen) {
+      themen++;
+      const name = `${kurs.id}/${modul.id}/${t.id}`;
+      let hier = 0;
+      for (let i = 0; i < n && hier < 3; i++) {
+        let a;
+        try { a = t.erzeuge(); } catch (e) { zeile('nein', `✗ ${name}: Ausnahme – ${e.message}`); hier++; continue; }
+        const p = MT.pruefeAufgabe(a);
+        const text = [a.aufgabe, a.loesung, ...(a.loesungsweg || [])].join('\n');
+        if (verboten.test(text)) p.push('verdächtiger Text: ' + text.match(verboten)[0]);
+        if (p.length) { zeile('nein', `✗ ${name}: ${p.join('; ')}\n${text}`); hier++; }
+      }
+      fehler += hier;
+      if (!hier) zeile('ok', `✓ ${name}`);
+    }
+    zeile(fehler ? 'nein' : 'ok', `\n${themen} Themen, je ${n} Durchläufe, ${fehler} Fehler.`);
+    document.title = fehler ? `✗ ${fehler} Fehler` : '✓ alles gut';
+    aus.replaceChildren(...zeilen);
+  })();
+  </script>
+</body>
+</html>

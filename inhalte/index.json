@@ -1,0 +1,39 @@
+{
+  "titel": "Mathe-Abi",
+  "untertitel": "Aufgabensammlung fürs Abitur – mit Erklärungen, durchgerechneten Beispielen und Lösungen zum schrittweisen Aufdecken.",
+  "bereiche": [
+    {
+      "id": "analysis",
+      "titel": "Analysis",
+      "beschreibung": "Funktionen, Ableitungen, Integrale.",
+      "bloecke": [
+        "analysis/monotonie-extrempunkte.md",
+        "analysis/kruemmung-wendepunkte.md",
+        "analysis/bestand-flaeche.md",
+        "analysis/stammfunktionen.md",
+        "analysis/bestimmtes-integral.md",
+        "analysis/flaechen.md",
+        "analysis/integral-anwendungen.md",
+        "analysis/produkt-kettenregel.md",
+        "analysis/e-funktion.md",
+        "analysis/e-funktion-integral.md",
+        "analysis/kurvendiskussion.md",
+        "analysis/e-funktion-untersuchen.md"
+      ]
+    },
+    {
+      "id": "stochastik",
+      "titel": "Stochastik",
+      "beschreibung": "Wahrscheinlichkeiten, Zufallsgrößen, Verteilungen.",
+      "bloecke": [
+        "stochastik/bedingte-wahrscheinlichkeit.md"
+      ]
+    },
+    {
+      "id": "geometrie",
+      "titel": "Analytische Geometrie / Lineare Algebra",
+      "beschreibung": "Vektoren, Geraden, Ebenen, Matrizen.",
+      "bloecke": []
+    }
+  ]
+}

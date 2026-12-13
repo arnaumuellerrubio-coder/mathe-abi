@@ -1,0 +1,36 @@
+# Mathe-Abi (Aufgabensammlung)
+- Lerntool fürs Mathe-Abi (Hessen), aufgebaut wie ein Mathebuch; später erweiterbar fürs Studium
+- Wird als Web-App per Link an Mitschüler geteilt: muss auf Handy, iPad und Laptop gut funktionieren
+- Oberfläche auf Deutsch, Formeln mit KaTeX
+- Neue Themen nur als neue Inhaltsdatei (`inhalte/…/*.md`) hinzufügen, nicht den Code ändern
+- Kein Login, keine personenbezogenen Daten; Fortschritt nur in `localStorage`
+- Technisch einfach halten: kein Framework, kein Build-Schritt. Bibliotheken nur per CDN: KaTeX, marked
+
+## Aufbau
+- `inhalte/index.json`: Bereiche (Analysis, Stochastik, Geometrie/LA) und Reihenfolge der Themenblöcke
+- `inhalte/<bereich>/<id>.md`: ein Themenblock. Format siehe `ANLEITUNG.md` (für Mitschüler geschrieben, bei Formatänderungen mitpflegen)
+  - Pro Block: Erklärung → Formeln (`.formeln`) → Beispiel (`.beispiel`) → `## Aufgaben`
+  - Pro Aufgabe: `### Titel {#id .basis|.mittel|.abi [.unsicher]}` mit `#### Hinweis` / `#### Lösungsweg` / `#### Ergebnis`
+- `js/inhalt.js`: Markdown/Front-Matter-Parser, Formel-Schutz vor marked, Warnungen für Autoren, Register für Zeichner und Aufgaben-Erweiterungen
+- `js/zeichnen.js`: ```` ```baum ```` und ```` ```vierfeldertafel ```` als SVG/HTML im Browser
+- `js/graph.js`: ```` ```graph ```` für Funktionsgraphen (eigener Term-Parser, kein `eval`)
+- `THEMENPLAN.md`: alle geplanten Blöcke nach Erlass Q1.1–Q4.1, Inhalte aus den bettermarks-Übungstiteln; Status dort pflegen
+- `js/app.js`: Startseite, Themenseite, Suche, Fortschritt, Hash-Routing (`#/thema/<id>[/<anker>]`, `#/suche/<q>`, `#/trainer/…`)
+- `js/kern.js`, `js/trainer.js`, `themen/`: Zufallstrainer (Generatoren) aus der ersten Version, als Zusatz auf der Startseite
+
+## Regeln
+- Jede Lösung muss stimmen. Jede Aufgabe bekommt `<!-- pruefen: name = wert -->`-Zeilen. Für jeden Block gehört eine unabhängige Rechnung in `tests/nachrechnen.py` (exakt mit `Fraction`, ausgehend von den Aufgabenangaben, nicht vom Lösungsweg). Vor dem Abschluss laufen lassen. Für Analysis gibt es Polynom-Helfer (`poly`, `abl`, `extrema`); Extrema dort per Vorzeichenwechsel bestimmen, nicht per $f''$.
+- Bei unsicheren Lösungen `.unsicher` setzen und dem Nutzer sagen.
+- Lange Formelketten mit `\begin{aligned}` umbrechen; auf 375 px Breite prüfen, dass nichts seitlich scrollt. Vorzeichentabellen hochkant (Zeile pro Intervall), nicht quer.
+- Aufgaben-IDs nie umbenennen: Sie sind die Schlüssel für den gespeicherten Fortschritt.
+- Apple-Pencil-Schreibfläche ist geplant: als Aufgaben-Erweiterung (`MatheBuch.registriereAufgabenErweiterung`) in eigener Datei, vor `app.js` eingebunden, Zeichnungen lokal unter `<block>/<aufgabe>` speichern.
+- Keine Aufgabentexte aus bettermarks oder Schulbüchern übernehmen; nur eigene Aufgaben.
+
+## Starten und prüfen
+- Lokal: `python3 -m http.server 8123` → http://localhost:8123 (auch in `.claude/launch.json`); per `file://` laden die Inhalte nicht
+- Nachrechnen: `python3 tests/nachrechnen.py`
+- Fertigen Block eintragen (index.json + Haken im Themenplan): `python3 tests/eintragen.py analysis/<datei>.md`
+- Handy-Check aller Blöcke: im Browser bei 375 px `tests/browsercheck.js` ausführen (meldet seitliches Scrollen, *in sich* scrollende Formeln/Tabellen, KaTeX- und Zeichenfehler)
+- Generatoren des Zufallstrainers: http://localhost:8123/tests/pruefung.html
+- Der Browser cached JS/CSS hartnäckig: nach Änderungen mit `fetch(datei, {cache:'reload'})` oder Cmd+Shift+R neu laden
+- Node ist auf diesem Mac nicht installiert
