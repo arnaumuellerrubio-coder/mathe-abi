@@ -891,7 +891,172 @@ def e_funktion_untersuchen():
     return r
 
 
+def wachstum_zerfall():
+    from math import exp
+    r = {}
+    I = lambda f, a, b: integral_numerisch(f, a, b, 4000)
+    los = lambda g, a, b: nullstelle_bisektion(g, a, b, 100)   # Gleichung g(t) = 0 numerisch
+
+    N = lambda t: 500 * exp(0.2 * t)
+    r["beispiel"] = {"N(5)": dez(N(5)), "T2": dez(los(lambda t: N(t) - 1000, 0, 20)),
+                     "t": dez(los(lambda t: N(t) - 10000, 0, 30))}
+
+    A = lambda t: 2 * exp(0.35 * t)
+    r["algen"] = {"A(4)": dez(A(4)), "T2": dez(los(lambda t: A(t) - 4, 0, 10)),
+                  "t": dez(los(lambda t: A(t) - 50, 0, 30))}
+
+    k = los(lambda k: exp(-8 * k) - 0.5, 0.001, 1)            # Halbwertszeit 8 Tage
+    m = lambda t: 100 * exp(-k * t)
+    r["iod"] = {"k": dez(k), "m(20)": dez(m(20)), "t": dez(los(lambda t: m(t) - 1, 0, 200))}
+
+    k = los(lambda k: 1200 * exp(5 * k) - 1800, 0.001, 1)
+    P = lambda t: 1200 * exp(k * t)
+    r["zwei-werte"] = {"k": dez(k), "P(15)": F(round(P(15), 6)),
+                       "T2": dez(los(lambda t: P(t) - 2400, 0, 50))}
+
+    k = los(lambda k: exp(k) - 1.08, 0, 1)
+    b = exp(-0.3)
+    r["umrechnen"] = {"k": dez(k), "b": dez(b), "abnahme": dez(100 * (1 - b))}
+
+    T = lambda t: 20 + 70 * exp(-0.1 * t)
+    r["tee"] = {"T(0)": F(round(T(0), 9)), "grenze": F(round(T(500), 9)),
+                "t": dez(los(lambda t: T(t) - 50, 0, 60)), "T'(0)": F(round(abl_num(T, 0), 6)),
+                "mittel": dez(I(T, 0, 10) / 10)}
+
+    rate = lambda t: 200 * exp(0.05 * t)
+    r["downloads"] = {"D(30)": dez(I(rate, 0, 30)),
+                      "x": dez(los(lambda x: I(rate, 0, x) - 10000, 0, 60))}
+    return r
+
+
+def extremum_num(f, a, b, maximum=True, n=200):
+    """Globales Extremum auf [a; b] per Rastersuche + Ternärsuche (für Nicht-Polynome)."""
+    g = (lambda x: -f(x)) if maximum else f
+    raster = [a + k * (b - a) / 2000 for k in range(2001)]
+    i = min(range(len(raster)), key=lambda k: g(raster[k]))
+    lo, hi = raster[max(i - 1, 0)], raster[min(i + 1, 2000)]
+    for _ in range(n):
+        m1, m2 = lo + (hi - lo) / 3, hi - (hi - lo) / 3
+        if g(m1) < g(m2):
+            hi = m2
+        else:
+            lo = m1
+    x = (lo + hi) / 2
+    return x, f(x)
+
+
+def extremwertprobleme():
+    from math import pi, sqrt, exp
+    r = {}
+    A = poly(0, 40, -2)
+    x, a = maximum_auf(A, 0, 20)
+    r["beispiel"] = {"x": x, "y": 40 - 2 * x, "A": a}
+
+    xa, pa = maximum_auf(poly(0, 20, -1), 0, 20)
+    Q = plus(mal(poly(0, 1), poly(0, 1)), mal(poly(20, -1), poly(20, -1)))
+    xb, qb = maximum_auf([-c for c in Q], 0, 20)
+    r["zahlen"] = {"x_a": xa, "P_max": pa, "x_b": xb, "Q_min": -qb}
+
+    V = mal(poly(0, 1), mal(poly(30, -2), poly(30, -2)))
+    x, v = maximum_auf(V, 0, 15)
+    r["schachtel"] = {"x": x, "V": v}
+
+    u, a = extremum_num(lambda u: 2 * u * (9 - u * u), 0, 3)
+    r["rechteck"] = {"breite": dez(2 * u), "hoehe": F(round(9 - u * u, 6)), "A": dez(a)}
+
+    O = lambda r_: 2 * pi * r_ * r_ + 2 * pi * r_ * 1000 / (pi * r_ * r_)
+    rr, o = extremum_num(O, 1, 20, maximum=False)
+    r["dose"] = {"r": dez(rr), "h": dez(1000 / (pi * rr * rr)), "O": dez(o)}
+
+    d = lambda x: sqrt((x - 3) ** 2 + sqrt(x) ** 2)          # echter Abstand, nicht d²
+    x, dm = extremum_num(d, 0, 10, maximum=False)
+    r["abstand"] = {"x": F(round(x, 6)), "y": dez(sqrt(x)), "d": dez(dm)}
+
+    D = lambda u: 0.5 * u * 4 * exp(-0.5 * u)
+    u, dm = extremum_num(D, 0, 40)
+    r["dreieck"] = {"u": F(round(u, 6)), "D_max": dez(dm)}
+    return r
+
+
+def loese_lgs(A, b):
+    """Gauß-Verfahren exakt mit Brüchen; eindeutige Lösung erwartet."""
+    n = len(A)
+    M = [[F(x) for x in zeile] + [F(y)] for zeile, y in zip(A, b)]
+    for s in range(n):
+        p = next(z for z in range(s, n) if M[z][s] != 0)
+        M[s], M[p] = M[p], M[s]
+        for z in range(n):
+            if z != s and M[z][s] != 0:
+                q = M[z][s] / M[s][s]
+                M[z] = [u - q * v for u, v in zip(M[z], M[s])]
+    return [M[i][n] / M[i][i] for i in range(n)]
+
+
+def steckbrief(exponenten, bedingungen):
+    """Ansatz f = Σ k_i · x^e_i. Bedingungen: (ableitung, x0, wert).
+    -> Polynom (Koeffizientenliste) und die Koeffizienten zu den Exponenten."""
+    def zeile(ord_, x0):
+        z = []
+        for e in exponenten:
+            if e < ord_:
+                z.append(F(0))
+                continue
+            faktor = 1
+            for j in range(ord_):
+                faktor *= e - j
+            z.append(F(faktor) * F(x0) ** (e - ord_))
+        return z
+    k = loese_lgs([zeile(o, x0) for o, x0, _ in bedingungen], [w for _, _, w in bedingungen])
+    p = [F(0)] * (max(exponenten) + 1)
+    for e, ki in zip(exponenten, k):
+        p[e] = ki
+    for o, x0, w in bedingungen:                   # Probe
+        q = p
+        for _ in range(o):
+            q = abl(q)
+        assert wert(q, x0) == w
+    return p, dict(zip(exponenten, k))
+
+
+def rekonstruktion():
+    from math import atan, degrees
+    r = {}
+    art = lambda p, x: [a for xx, a, _ in extrema(p) if xx == x]
+
+    p, k = steckbrief([3, 2, 1, 0], [(0, 0, 0), (2, 0, 0), (0, -1, 2), (1, -1, 0)])
+    assert art(p, -1) == ["H"] and [x for x, _ in wendestellen(p)] == [0]
+    r["beispiel"] = {"a": k[3], "b": k[2], "c": k[1], "d": k[0]}
+
+    p, k = steckbrief([2, 1, 0], [(0, 0, 1), (0, 1, 0), (0, 3, 4)])
+    r["parabel"] = {"a": k[2], "b": k[1], "c": k[0]}
+
+    # Scheitel (2|-3): Punkt + waagrechte Tangente, dazu P(0|1)
+    p, k = steckbrief([2, 1, 0], [(0, 2, -3), (1, 2, 0), (0, 0, 1)])
+    r["scheitel"] = {"a": k[2], "b": k[1], "c": k[0]}
+
+    p, k = steckbrief([3, 1], [(0, 2, -4), (1, 2, 0)])
+    assert art(p, 2) == ["T"]
+    r["punktsymmetrisch"] = {"a": k[3], "c": k[1]}
+
+    p, k = steckbrief([4, 2, 0], [(0, 0, 2), (0, 1, -3), (2, 1, 0)])
+    assert 1 in [x for x, _ in wendestellen(p)]
+    r["vierter-grad"] = {"a": k[4], "b": k[2], "c": k[0]}
+
+    p, k = steckbrief([3, 2, 1, 0], [(0, 0, 0), (1, 0, 0), (0, 4, 2), (1, 4, 0)])
+    xs, ms = maximum_auf(abl(p), 0, 4)
+    r["rampe"] = {"a": k[3], "b": k[2], "x_steil": xs, "m": ms, "winkel": dez(degrees(atan(float(ms))))}
+
+    t = poly(3, -2)
+    p, k = steckbrief([3, 2, 1, 0], [(0, 0, 2), (0, 1, wert(t, 1)), (1, 1, wert(abl(t), 0)), (2, 1, 0)])
+    assert [x for x, _ in wendestellen(p)] == [1]
+    r["wendetangente"] = {"a": k[3], "b": k[2], "c": k[1], "d": k[0]}
+    return r
+
+
 RECHNUNGEN = {
+    "analysis/rekonstruktion.md": rekonstruktion,
+    "analysis/extremwertprobleme.md": extremwertprobleme,
+    "analysis/wachstum-zerfall.md": wachstum_zerfall,
     "analysis/e-funktion-untersuchen.md": e_funktion_untersuchen,
     "analysis/kurvendiskussion.md": kurvendiskussion,
     "analysis/kruemmung-wendepunkte.md": kruemmung_wendepunkte,

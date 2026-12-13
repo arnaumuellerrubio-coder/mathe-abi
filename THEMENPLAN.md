@@ -40,9 +40,9 @@ Ein Themenblock entspricht ungefähr einer Doppelstunde: Erklärung, Formeln, ei
 |---|---|---|---|
 | ✅ | **Q2.1** Kurvendiskussion komplett | `analysis/kurvendiskussion.md` | Verlauf schrittweise untersuchen, Verhalten im Unendlichen, Graphen skizzieren, auch in faktorisierter Form |
 | ✅ | **Q2.1** Funktionen untersuchen (e-Funktion) | `analysis/e-funktion-untersuchen.md` | Extrema und Wendepunkte von e-Funktionen, Verhalten im Unendlichen |
-| ⬜ | **Q2.1** Wachstum und Zerfall | `analysis/wachstum-zerfall.md` | Exponentialfunktionen bei Wachstums- und Zerfallsprozessen, Integration im Kontext |
-| ⬜ | **Q2.1** Extremwertprobleme | `analysis/extremwertprobleme.md` | Optimieren mit Nebenbedingung, geometrische Kontexte, auch mit e- und Wurzelfunktionen |
-| ⬜ | **Q2.1** Funktionen rekonstruieren | `analysis/rekonstruktion.md` | Steckbriefaufgaben, Funktion aus Graph, 4. Grad, Biegelinien |
+| ✅ | **Q2.1** Wachstum und Zerfall | `analysis/wachstum-zerfall.md` | Exponentialfunktionen bei Wachstums- und Zerfallsprozessen, Integration im Kontext |
+| ✅ | **Q2.1** Extremwertprobleme | `analysis/extremwertprobleme.md` | Optimieren mit Nebenbedingung, geometrische Kontexte, auch mit e- und Wurzelfunktionen |
+| ✅ | **Q2.1** Funktionen rekonstruieren | `analysis/rekonstruktion.md` | Steckbriefaufgaben, Funktion aus Graph, 4. Grad, Biegelinien |
 | ⬜ | **Q2.2** Punkte und Vektoren im Raum | `geometrie/vektoren-grundlagen.md` | 3D-Koordinatensystem, Vektoren, Betrag, Addition, Vielfache, Kollinearität |
 | ⬜ | **Q2.2** Linearkombinationen und LGS | `geometrie/linearkombinationen-lgs.md` | Linearkombinationen, Vektorgleichungen, Gauß-Verfahren, geometrische Probleme |
 | ⬜ | **Q2.3** Geraden | `geometrie/geraden.md` | Parametergleichung, Punktprobe, Strecken, Spurpunkte |
