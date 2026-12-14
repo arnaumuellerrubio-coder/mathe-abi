@@ -1,14 +1,14 @@
 :root {
-  --bg: #f6f4ef;
+  --bg: #f2f6fa;
   --flaeche: #ffffff;
-  --flaeche-2: #faf8f3;
-  --text: #1d2026;
-  --text-2: #5c6170;
-  --rand: #e2ddd2;
-  --akzent: #2747a6;
+  --flaeche-2: #f7fafd;
+  --text: #03203d;
+  --text-2: #4b6278;
+  --rand: #d5e1ec;
+  --akzent: #03203d;
   --akzent-text: #ffffff;
-  --akzent-weich: #e9edfa;
-  --formel-bg: #f3f5fc;
+  --akzent-weich: #e2edf6;
+  --formel-bg: #edf4fa;
   --beispiel-bg: #fbf7ec;
   --beispiel-rand: #e7d9ad;
   --erfolg: #1d6f48;
@@ -17,11 +17,13 @@
   --hinweis-rand: #ecd9a0;
   --warn: #8a5a00;
   --warn-weich: #fff4d6;
-  --fehler: #a32b2b;
-  --fehler-weich: #fbe9e7;
+  --fehler: #c41e23;
+  --fehler-weich: #fdeceb;
   --basis: #1d6f48;
   --mittel: #9a6200;
-  --abi: #a32b55;
+  --abi: #c41e23;
+  --rot: #eb2f33;
+  --stein: #639cc5;
   --radius: 12px;
   --schatten: 0 1px 2px rgb(20 20 30 / 0.05), 0 4px 16px rgb(20 20 30 / 0.04);
   --schrift: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -33,29 +35,29 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #14161b;
-    --flaeche: #1c1f26;
-    --flaeche-2: #191c22;
-    --text: #e7e8ee;
-    --text-2: #a2a7b6;
-    --rand: #2d313b;
-    --akzent: #8ea8ff;
-    --akzent-text: #10131a;
-    --akzent-weich: #222b47;
-    --formel-bg: #1d2232;
-    --beispiel-bg: #23211a;
-    --beispiel-rand: #4a4128;
+    --bg: #021527;
+    --flaeche: #03203d;
+    --flaeche-2: #042647;
+    --text: #eaf1f8;
+    --text-2: #a5bacd;
+    --rand: #143c62;
+    --akzent: #639cc5;
+    --akzent-text: #03203d;
+    --akzent-weich: #0c335a;
+    --formel-bg: #062b4f;
+    --beispiel-bg: #1f2a33;
+    --beispiel-rand: #3f5568;
     --erfolg: #72d3a1;
     --erfolg-weich: #17301f;
-    --hinweis-bg: #2a2516;
-    --hinweis-rand: #4d4325;
+    --hinweis-bg: #2a2a1f;
+    --hinweis-rand: #575034;
     --warn: #f2c66d;
     --warn-weich: #2e2614;
-    --fehler: #ff9b8f;
-    --fehler-weich: #3a1c1a;
+    --fehler: #ff8a8c;
+    --fehler-weich: #3a1720;
     --basis: #72d3a1;
     --mittel: #f2c66d;
-    --abi: #ff8fb4;
+    --abi: #ff7375;
     --schatten: none;
     color-scheme: dark;
   }
@@ -94,10 +96,8 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
   padding: 0 20px;
   padding-left: max(20px, env(safe-area-inset-left));
   padding-right: max(20px, env(safe-area-inset-right));
-  background: color-mix(in srgb, var(--bg) 90%, transparent);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--rand);
+  background: #03203d;
+  border-bottom: 3px solid var(--rot);
 }
 
 .marke {
@@ -118,6 +118,19 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
   padding: 7px 14px;
 }
 .suche input:focus { outline: 2px solid var(--akzent); outline-offset: 1px; }
+
+/* Kopfzeile in Egyptian Blue: helle Schrift, halbtransparente Felder */
+.kopf .marke { color: #ffffff; }
+.kopf .suche input,
+.kopf .menu-knopf {
+  color: #ffffff;
+  background: rgb(255 255 255 / 0.1);
+  border-color: rgb(255 255 255 / 0.28);
+}
+.kopf .suche input::placeholder { color: rgb(255 255 255 / 0.7); }
+.kopf .suche input:focus,
+.kopf .menu-knopf:focus-visible { outline: 2px solid var(--stein); }
+.kopf .menu-knopf:hover:not(:disabled) { color: #ffffff; border-color: var(--stein); }
 
 .menu-knopf { display: none; }
 
@@ -412,7 +425,7 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0
 .graph-kurve.gestrichelt { stroke-dasharray: 6 4; stroke-width: 1.8; }
 .graph-name { font-size: 13px; font-style: italic; font-weight: 700; paint-order: stroke; stroke: var(--lokal-bg); stroke-width: 3px; }
 .graph-kurve.graph-farbe-0 { stroke: var(--akzent); }
-.graph-kurve.graph-farbe-1 { stroke: var(--abi); }
+.graph-kurve.graph-farbe-1 { stroke: var(--rot); }
 .graph-kurve.graph-farbe-2 { stroke: var(--erfolg); }
 .graph-kurve.graph-farbe-3 { stroke: var(--mittel); }
 text.graph-farbe-0 { fill: var(--akzent); }
