@@ -7,6 +7,8 @@
       "titel": "Analysis",
       "beschreibung": "Funktionen, Ableitungen, Integrale.",
       "bloecke": [
+        "analysis/aenderungsrate-ableitung.md",
+        "analysis/ableitungsregeln-grundlagen.md",
         "analysis/monotonie-extrempunkte.md",
         "analysis/kruemmung-wendepunkte.md",
         "analysis/bestand-flaeche.md",
@@ -21,7 +23,8 @@
         "analysis/e-funktion-untersuchen.md",
         "analysis/wachstum-zerfall.md",
         "analysis/extremwertprobleme.md",
-        "analysis/rekonstruktion.md"
+        "analysis/rekonstruktion.md",
+        "analysis/funktionenscharen.md"
       ]
     },
     {
@@ -29,7 +32,12 @@
       "titel": "Stochastik",
       "beschreibung": "Wahrscheinlichkeiten, Zufallsgrößen, Verteilungen.",
       "bloecke": [
-        "stochastik/bedingte-wahrscheinlichkeit.md"
+        "stochastik/bedingte-wahrscheinlichkeit.md",
+        "stochastik/kombinatorik.md",
+        "stochastik/zufallsgroessen.md",
+        "stochastik/binomialverteilung.md",
+        "stochastik/intervalle.md",
+        "stochastik/normalverteilung.md"
       ]
     },
     {

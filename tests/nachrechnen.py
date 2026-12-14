@@ -1509,7 +1509,415 @@ def abstaende():
     return r
 
 
+def kombinatorik():
+    from math import comb, perm, factorial
+    from itertools import permutations, combinations, product
+    r = {}
+    r["beispiel"] = {"geordnet": F(perm(10, 3)), "ungeordnet": F(comb(10, 3))}
+    assert len(list(combinations(range(10), 3))) == 120
+
+    pins = [p for p in product(range(10), repeat=4) if len(set(p)) == 4]
+    r["zaehlprinzip"] = {"outfits": F(len(list(product(range(4), range(3), range(2))))),
+                         "pins_verschieden": F(len(pins))}
+
+    r["anordnungen"] = {"reihe": F(len(list(permutations(range(6))))),
+                        "medaillen": F(len(list(permutations(range(6), 3)))),
+                        "ananas": F(len(set(permutations("ANANAS"))))}
+
+    r["binomialkoeffizient"] = {"b83": F(len(list(combinations(range(8), 3)))),
+                                "b202": F(len(list(combinations(range(20), 2)))),
+                                "aufstellung": F(len(list(combinations(range(12), 5))))}
+
+    # Urne: alle 4er-Teilmengen auszählen (0-4 rot, 5-11 blau)
+    alle = list(combinations(range(12), 4))
+    rot = lambda z: sum(1 for k in z if k < 5)
+    r["urne"] = {"genau2": F(sum(rot(z) == 2 for z in alle), len(alle)),
+                 "keine": F(sum(rot(z) == 0 for z in alle), len(alle)),
+                 "mind1": F(sum(rot(z) >= 1 for z in alle), len(alle))}
+
+    def mind_ein_gewinn(n):           # 4 Gewinne unter 20 Losen, Ziehen ohne Zurücklegen
+        p = F(1)
+        for i in range(n):
+            p *= F(16 - i, 20 - i)
+        return 1 - p
+    alle = list(combinations(range(20), 3))
+    r["lose"] = {"genau1": F(sum(sum(k < 4 for k in z) == 1 for z in alle), len(alle)),
+                 "mind1": mind_ein_gewinn(3),
+                 "n_min": F(next(n for n in range(1, 21) if mind_ein_gewinn(n) > F(9, 10)))}
+
+    def verschieden(n):
+        p = F(1)
+        for i in range(n):
+            p *= F(365 - i, 365)
+        return p
+    r["geburtstag"] = {"verschieden": verschieden(25), "gleich": 1 - verschieden(25),
+                       "n_min": F(next(n for n in range(1, 100) if 1 - verschieden(n) > F(1, 2)))}
+    # Tabellenwerte im Lösungsweg
+    for n, w in [(7, "0.1476"), (8, "0.1022"), (9, "0.0681")]:
+        assert round(float(1 - mind_ein_gewinn(n)), 4) == float(w), n
+    for n, w in [(22, "0.4757"), (23, "0.5073")]:
+        assert round(float(1 - verschieden(n)), 4) == float(w), n
+    return r
+
+
+def erw(vert):
+    """vert: {wert: wahrscheinlichkeit} -> E"""
+    assert sum(vert.values()) == 1, vert
+    return sum(x * p for x, p in vert.items())
+
+
+def var(vert):
+    m = erw(vert)
+    return sum((x - m) ** 2 * p for x, p in vert.items())
+
+
+def verteilung(ergebnisse):
+    """Liste gleich wahrscheinlicher Werte -> Verteilung"""
+    v = {}
+    for x in ergebnisse:
+        v[x] = v.get(x, 0) + F(1, len(ergebnisse))
+    return v
+
+
+def zufallsgroessen():
+    from math import sqrt
+    from itertools import product, permutations
+    r = {}
+    gew = {6: 3, 5: 0}
+    r["beispiel"] = {"E": erw(verteilung([F(gew.get(w, -1)) for w in range(1, 7)]))}
+
+    r["gluecksrad"] = {"E": erw(verteilung([F(10)] + [F(2)] * 2 + [F(0)] * 5))}
+
+    v = verteilung([F(max(a, b)) for a, b in product(range(1, 7), repeat=2)])
+    r["maximum"] = {"P6": v[6], "E": erw(v)}
+
+    zuege = list(permutations("RRRWW", 2))
+    p = F(sum(z == ("R", "R") for z in zuege), len(zuege))
+    aus = 5 * p
+    r["fair"] = {"p": p, "einsatz": aus, "gewinn400": 400 * (2 - aus)}
+
+    A = {F(0): F(1, 2), F(4): F(1, 2)}
+    B = {F(1): F(1, 4), F(2): F(1, 2), F(3): F(1, 4)}
+    assert erw(A) == erw(B)
+    r["streuung"] = {"E": erw(A), "sigma_A": wurzel_exakt(var(A), F(1, 2)), "sigma_B": dez(sqrt(float(var(B))))}
+
+    a, b = loese_lgs([[1, 1], [1, 4]], [F(4, 5), F(2)])
+    v = {F(0): F(1, 5), F(1): a, F(4): b}
+    assert erw(v) == 2
+    r["parameter"] = {"a": a, "b": b, "V": var(v), "sigma": dez(sqrt(float(var(v))))}
+
+    def gewinn(rep):
+        faelle = [(F(60 - 600), F(3, 100)), (F(60) - rep, F(1, 10)), (F(60), F(87, 100))]
+        assert sum(p for _, p in faelle) == 1
+        return sum(x * p for x, p in faelle)
+    # r_max: größtes r (in Cent-Schritten), bei dem der Gewinn >= 20 bleibt
+    r_max = max(F(c, 100) for c in range(0, 60001) if gewinn(F(c, 100)) >= 20)
+    r["versicherung"] = {"E": gewinn(F(150)), "r_max": r_max}
+    assert 2000 * gewinn(F(150)) == 54000
+    return r
+
+
+def binom_pdf(n, p, k):
+    """Exakt durch Auszählen der Pfade per Rekursion (nicht über die Bernoulli-Formel)."""
+    # Verteilung schrittweise aufbauen: nach jedem Versuch Treffer oder Niete
+    vert = [F(1)]
+    for _ in range(n):
+        neu = [F(0)] * (len(vert) + 1)
+        for i, w in enumerate(vert):
+            neu[i] += w * (1 - p)
+            neu[i + 1] += w * p
+        vert = neu
+    return vert[k] if 0 <= k <= n else F(0)
+
+
+def binom_cdf(n, p, k):
+    return sum((binom_pdf(n, p, i) for i in range(0, k + 1)), F(0))
+
+
+def binomialverteilung():
+    r = {}
+    r["beispiel"] = {"P7": binom_pdf(10, F(7, 10), 7)}
+
+    p = F(1, 6)
+    r["bernoulli"] = {"P2": binom_pdf(5, p, 2), "P0": binom_pdf(5, p, 0), "Pmind1": 1 - binom_pdf(5, p, 0)}
+    assert round(float(1 - dez(round(float(binom_pdf(5, p, 0)), 4))), 4) == 0.5981
+
+    n, p = 20, F(2, 5)
+    r["kumuliert"] = {"a": binom_cdf(n, p, 5), "b": 1 - binom_cdf(n, p, 9),
+                      "c": binom_cdf(n, p, 10) - binom_cdf(n, p, 5)}
+    assert round(float(binom_cdf(n, p, 9)), 4) == 0.7553 and round(float(binom_cdf(n, p, 10)), 4) == 0.8725
+
+    n, p = 50, F(1, 5)
+    mu = sum(k * binom_pdf(n, p, k) for k in range(n + 1))
+    v = sum((k - mu) ** 2 * binom_pdf(n, p, k) for k in range(n + 1))
+    from math import sqrt
+    r["kennwerte"] = {"mu": mu, "sigma": dez(sqrt(float(v))), "ausserhalb": abs(18 - mu) > 2 * sqrt(float(v))}
+
+    nmin = next(n for n in range(1, 200) if 1 - F(5, 6) ** n >= F(95, 100))
+    assert round(float(1 - F(5, 6) ** 16), 4) == 0.9459 and round(float(1 - F(5, 6) ** 17), 4) == 0.9549
+    r["mindestens"] = {"n": F(nmin)}
+
+    n, p = 50, F(1, 20)
+    p0 = binom_pdf(n, p, 0)
+    r["qualitaet"] = {"genau2": binom_pdf(n, p, 2), "hoechstens3": binom_cdf(n, p, 3),
+                      "mehr5": 1 - binom_cdf(n, p, 5), "c": 1 - binom_pdf(10, p0, 0)}
+    assert round(1 - (1 - 0.0769) ** 10, 4) == 0.5508          # Hinweis im Text auf gerundetes Weiterrechnen
+
+    pr = next(F(i, 1000) for i in range(1, 1000) if 1 - binom_pdf(3, F(i, 1000), 0) == F(784, 1000))
+    r["p-gesucht"] = {"p": pr, "P4": binom_pdf(10, pr, 4), "hoechstens2": binom_cdf(10, pr, 2)}
+    return r
+
+
+def intervalle():
+    from math import sqrt, ceil, floor
+    c = 1.96
+    r = {}
+
+    def anzahl_intervall(n, p, k):
+        mu, s = n * p, sqrt(n * p * (1 - p))
+        return ceil(mu - k * s), floor(mu + k * s), s
+
+    u, o, _ = anzahl_intervall(100, 0.5, c)
+    r["beispiel"] = {"unten": F(u), "oben": F(o),
+                     "exakt": binom_cdf(100, F(1, 2), o) - binom_cdf(100, F(1, 2), u - 1)}
+
+    u, o, s = anzahl_intervall(400, 0.25, 2)
+    assert s > 3
+    r["sigma"] = {"sigma": dez(s), "unten": F(u), "oben": F(o),
+                  "exakt": binom_cdf(400, F(1, 4), o) - binom_cdf(400, F(1, 4), u - 1)}
+
+    def prognose(p, n):
+        rad = c * sqrt(p * (1 - p) / n)
+        return p - rad, p + rad
+
+    a, b = prognose(0.6, 500)
+    r["prognose"] = {"unten": dez(a), "oben": dez(b)}
+
+    a, b = prognose(0.9, 200)
+    h = 170 / 200
+    r["vertraeglich"] = {"unten": dez(a), "vertraeglich": a <= h <= b}
+
+    r["umfang"] = {"n": F(next(n for n in range(1, 10000) if c * sqrt(0.25 / n) <= 0.03))}
+
+    h, n = 280 / 800, 800
+    a, b = prognose(h, n)
+    # genau: alle p mit |h-p| <= c*sqrt(p(1-p)/n) – Grenzen per Bisektion
+    g = lambda p: abs(h - p) - c * sqrt(p * (1 - p) / n)
+    lo = nullstelle_bisektion(g, 0.2, h)
+    hi = nullstelle_bisektion(g, h, 0.5)
+    r["konfidenz"] = {"a_unten": dez(a), "a_oben": dez(b), "b_unten": dez(lo), "b_oben": dez(hi)}
+
+    h = 0.52
+    a, b = prognose(h, 1000)
+    r["wahl"] = {"unten": dez(a), "oben": dez(b), "sicher": a > 0.5,
+                 "n": F(next(n for n in range(1000, 10000) if prognose(h, n)[0] > 0.5))}
+    return r
+
+
+def normalverteilung():
+    from math import exp, sqrt, pi, erf
+    r = {}
+
+    def dichte(m, s):
+        return lambda x: exp(-(x - m) ** 2 / (2 * s * s)) / (s * sqrt(2 * pi))
+
+    def P(m, s, a, b):
+        """Fläche unter der Dichte per Simpson (unabhängig von erf)."""
+        a, b = max(a, m - 12 * s), min(b, m + 12 * s)
+        return integral_numerisch(dichte(m, s), a, b, 4000)
+
+    def cdf(m, s, x): return P(m, s, -1e9, x)
+    # Gegenprobe Simpson gegen erf
+    assert abs(cdf(0, 1, 1.3) - 0.5 * (1 + erf(1.3 / sqrt(2)))) < 1e-10
+
+    INF = 1e9
+    r["beispiel"] = {"P": dez(cdf(500, 4, 495))}
+
+    f = dichte(20, 3)
+    # Hochpunkt und Wendestellen numerisch: f' und f'' mit Vorzeichenwechsel
+    d1 = lambda x: (f(x + 1e-4) - f(x - 1e-4)) / 2e-4
+    d2 = lambda x: (f(x + 1e-3) - 2 * f(x) + f(x - 1e-3)) / 1e-6
+    hx = nullstelle_bisektion(d1, 15, 25)
+    w1, w2 = nullstelle_bisektion(d2, 14, hx), nullstelle_bisektion(d2, hx, 26)
+    assert abs(hx - 20) < 1e-6 and abs(w1 - 17) < 1e-4 and abs(w2 - 23) < 1e-4
+    r["ablesen"] = {"mu": F(round(hx)), "sigma": F(round(w2 - hx)), "hoehe": dez(f(hx)), "flaeche": dez(P(20, 3, 17, 23))}
+
+    r["berechnen"] = {"a": dez(cdf(100, 15, 115)), "b": dez(P(100, 15, 85, 115)), "c": dez(P(100, 15, 130, INF))}
+
+    quantil = lambda m, s, q: nullstelle_bisektion(lambda x: cdf(m, s, x) - q, m - 10 * s, m + 10 * s, 80)
+    r["akku"] = {"a": dez(P(12, 1.5, 10, 14)), "b": dez(P(12, 1.5, 15, INF)), "grenze": dez(quantil(12, 1.5, 0.1))}
+
+    s_max = nullstelle_bisektion(lambda s: cdf(500, s, 490) - 0.02, 0.5, 20, 80)
+    mu_min = nullstelle_bisektion(lambda m: cdf(m, 6, 490) - 0.02, 490, 530, 80)
+    r["sigma-gesucht"] = {"sigma_max": dez(s_max), "mu_min": dez(mu_min)}
+
+    g = dichte(176, 7)
+    d2 = lambda x: (g(x + 1e-3) - 2 * g(x) + g(x - 1e-3)) / 1e-6
+    w1, w2 = nullstelle_bisektion(d2, 160, 176), nullstelle_bisektion(d2, 176, 192)
+    anteil = P(176, 7, 190, INF)
+    r["koerpergroesse"] = {"w1": F(round(w1)), "w2": F(round(w2)), "anteil": dez(anteil), "anzahl": dez(120 * anteil)}
+    assert abs(w1 - 169) < 1e-3 and abs(w2 - 183) < 1e-3
+    return r
+
+
+def funktionenscharen():
+    from math import exp, e
+    r = {}
+    PARAM = [F(1), F(2), F(3), F(1, 2)]
+
+    def faktor(werte, potenz):
+        """werte: {t: y}; prüft y = c·t^potenz für alle t, gibt c zurück"""
+        cs = {y / t ** potenz for t, y in werte.items()}
+        assert len(cs) == 1, werte
+        return cs.pop()
+
+    def punkt(p, art):
+        (x, _, y), = [e_ for e_ in extrema(p) if e_[1] == art]
+        return x, y
+
+    # Beispiel: f_a = x^3 - 3a^2 x
+    T = {a: punkt(poly(0, -3 * a * a, 0, 1), "T") for a in PARAM}
+    H = {a: punkt(poly(0, -3 * a * a, 0, 1), "H") for a in PARAM}
+    assert faktor({a: x for a, (x, _) in T.items()}, 1) == 1
+    r["beispiel"] = {"yT_faktor": faktor({a: y for a, (_, y) in T.items()}, 3),
+                     "yH_faktor": faktor({a: y for a, (_, y) in H.items()}, 3)}
+
+    p = poly(0, -4, 1)                       # a = 4
+    (x, art, y), = extrema(p)
+    assert art == "T" and nullstellen(p) == [0, 4]
+    r["parabeln"] = {"xS_bei_4": x, "yS_bei_4": y}
+    assert all(wert(poly(0, -a, 1), 0) == 0 for a in range(-5, 6))
+
+    fam = lambda t: poly(0, 0, -3 * t, 1)
+    T = {t: punkt(fam(t), "T") for t in PARAM}
+    W = {t: wendestellen(fam(t))[0] for t in PARAM}
+    assert faktor({t: x for t, (x, _) in T.items()}, 1) == 2 and faktor({t: x for t, (x, _) in W.items()}, 1) == 1
+    assert all(punkt(fam(t), "H") == (0, 0) for t in PARAM)
+    r["extrema"] = {"yT_faktor": faktor({t: y for t, (_, y) in T.items()}, 3),
+                    "yW_faktor": faktor({t: y for t, (_, y) in W.items()}, 3), "yT_bei_1": T[F(1)][1]}
+
+    # Ortskurven: y/x^3 konstant über alle t
+    r["ortskurve"] = {"ortW": faktor({x: y for x, y in W.values()}, 3),
+                      "ortT": faktor({x: y for x, y in T.values()}, 3),
+                      "t_P": next(t for t in [F(k, 2) for k in range(1, 20)] if punkt(fam(t), "T") == (4, -32))}
+
+    sch = lambda a: poly(0, 1 - a, a)
+    assert all(wert(sch(a), 0) == 0 and wert(sch(a), 1) == 1 for a in [F(-3), F(1, 2), F(5)])
+    a_ex = next(F(z, 3) for z in range(-30, 31) if z and wert(abl(sch(F(z, 3))), 2) == 0)
+    (x, art, y), = extrema(sch(a_ex))
+    assert x == 2 and art == "H"
+    a_st = next(F(z) for z in range(-10, 11) if z and wert(abl(sch(F(z))), 0) == 3)
+    r["parameter"] = {"a_extrem": a_ex, "yH": y, "a_steigung": a_st}
+
+    def hoch(k):
+        f = lambda x: x * exp(-k * x)
+        d = lambda x: (f(x + 1e-6) - f(x - 1e-6)) / 2e-6
+        x = nullstelle_bisektion(d, 1e-3, 10)
+        return x, f(x)
+    for k in (0.5, 1, 3):                         # Ortskurve y = x/e
+        x, y = hoch(k)
+        assert abs(y - x / e) < 1e-9
+    k = next(k for k in range(1, 20) if abs(hoch(k)[0] - 0.25) < 1e-6)
+    r["e-schar"] = {"k": F(k), "yH": dez(hoch(k)[1])}
+
+    q = lambda t: poly(0, -3, 0, t)
+    assert all(wert(q(t), 0) == 0 and wert(abl(q(t)), 0) == -3 for t in [F(-2), F(1, 4), F(3)])
+    keine = all(extrema(q(t)) == [] for t in [F(-1), F(-2), F(-1, 4)])
+    pts = {art: (x, y) for x, art, y in extrema(q(F(1, 4)))}
+    assert pts["H"][0] == -2 and pts["T"][0] == 2
+    assert all(wendestellen(q(t)) == [(0, 0)] for t in [F(-1), F(1, 4), F(2)])
+    r["fallunterscheidung"] = {"steigung0": wert(abl(q(F(1, 4))), 0), "yH": pts["H"][1], "yT": pts["T"][1],
+                               "extrema_bei_negativem_t": not keine}
+    return r
+
+
+def grenzwert_dq(f, x0):
+    """Lokale Änderungsrate über Differenzenquotienten mit kleiner werdendem h (exakt mit Brüchen)."""
+    x0 = F(x0)
+    werte = [(f(x0 + h) - f(x0)) / h for h in (F(1, 10 ** k) for k in range(3, 9))]
+    ziel = F(round(werte[-1] * 10 ** 4), 10 ** 4)          # auf 4 Stellen stabilisiert
+    assert abs(werte[-1] - ziel) < F(1, 10 ** 5), werte
+    return ziel
+
+
+def aenderungsrate_ableitung():
+    r = {}
+    mr = lambda f, a, b: (f(F(b)) - f(F(a))) / (F(b) - F(a))
+    q = lambda x: x * x
+    m = grenzwert_dq(q, 2)
+    r["beispiel"] = {"m": mr(q, 1, 3), "f_strich_2": m, "b": q(F(2)) - m * 2}
+
+    f = lambda x: F(1, 2) * x ** 3 - x
+    r["mittlere"] = {"m1": mr(f, 0, 2), "m2": mr(f, -2, 2),
+                     "wasser1": F(150 - 120, 12 - 6), "wasser2": F(144 - 150, 15 - 12)}
+
+    r["h-methode"] = {"f_strich_1": grenzwert_dq(lambda x: 3 * x * x, 1)}
+
+    f = lambda x: x ** 3 - 2 * x
+    m = grenzwert_dq(f, 1)
+    r["tangente"] = {"m": m, "b": f(F(1)) - m}
+
+    p = poly(3, -4, 1)
+    x2 = next(F(x) for x in range(-20, 21) if wert(abl(p), x) == 2)
+    (xw, art, yw), = extrema(p)
+    r["parallel"] = {"x_2": x2, "b": wert(p, x2) - 2 * x2, "x_waagrecht": xw, "y_waagrecht": yw}
+
+    p = poly(0, -3, 0, 1)
+    ns = nullstellen(abl(p))
+    (xm, art, ym), = extrema(abl(p))
+    assert art == "T" and xm == 0 and wendestellen(p)[0][0] == 0
+    r["ableitungsgraph"] = {"null1": ns[0], "null2": ns[1], "min_fstrich": ym}
+
+    h = poly(0, 20, -5)
+    (tm, art, hm), = extrema(h)
+    t_ende = max(nullstellen(h))
+    r["ballwurf"] = {"v_mittel": mr(lambda t: wert(h, t), 0, 2), "v3": grenzwert_dq(lambda t: wert(h, t), 3),
+                     "t_max": tm, "h_max": hm, "v_ende": grenzwert_dq(lambda t: wert(h, t), t_ende)}
+    return r
+
+
+def ableitungsregeln_grundlagen():
+    from math import sqrt, atan, degrees
+    r = {}
+    def num(f, x, exakt):
+        assert pruefe_abl(exakt, f, x), (exakt, abl_num(f, x))
+        return F(exakt)
+    r["beispiel"] = {"f_strich_1": num(lambda x: 3 * x ** 4 - 2 / x + sqrt(x), 1, F(29, 2))}
+    r["potenzregel"] = {"a": num(lambda x: x ** 5, 2, 80), "b": num(lambda x: x ** -2, 2, F(-1, 4)),
+                        "c": num(sqrt, 4, F(1, 4)), "d": num(lambda x: x * sqrt(x), 4, 3)}
+    r["summe"] = {"f1": wert(abl(poly(-2, 7, -5, 4)), 1), "g1": num(lambda x: 2 / x + 3 * sqrt(x), 1, F(-1, 2))}
+    p = poly(0, 1, 0, -2, 1)
+    d4 = abl(abl(abl(abl(p))))
+    assert abl(d4) == [0]
+    r["hoehere"] = {"f2_2": wert(abl(abl(p)), 2), "f3_1": wert(abl(abl(abl(p))), 1)}
+
+    a1 = degrees(atan(wert(abl(poly(-1, 0, 1)), 1)))
+    s1, s2 = wert(abl(poly(0, 0, 1)), 1), wert(abl(poly(2, 0, -1)), 1)
+    assert wert(poly(0, 0, 1), 1) == wert(poly(2, 0, -1), 1) == 1
+    d = abs(degrees(atan(s1)) - degrees(atan(s2)))
+    r["schnittwinkel"] = {"a": dez(a1), "b": dez(min(d, 180 - d))}
+
+    r["umformen"] = {"f2": num(lambda x: (x * x + 1) / x, 2, F(3, 4)), "g2": num(lambda x: (2 * x - 1) ** 2, 2, 12)}
+
+    # Tangente an sqrt(x) durch Q(-4|0): Berührstelle a durch Probieren, Tangente muss durch Q gehen
+    def t_durch_Q(a):
+        m = abl_num(sqrt, a)
+        return m * (-4 - a) + sqrt(a)
+    a = next(a for a in range(1, 50) if abs(t_durch_Q(a)) < 1e-9)
+    m = num(sqrt, a, F(1, 4))
+    r["tangente-punkt"] = {"a": F(a), "m": m, "b": 2 - m * a}
+    return r
+
+
 RECHNUNGEN = {
+    "analysis/ableitungsregeln-grundlagen.md": ableitungsregeln_grundlagen,
+    "analysis/aenderungsrate-ableitung.md": aenderungsrate_ableitung,
+    "analysis/funktionenscharen.md": funktionenscharen,
+    "stochastik/normalverteilung.md": normalverteilung,
+    "stochastik/intervalle.md": intervalle,
+    "stochastik/binomialverteilung.md": binomialverteilung,
+    "stochastik/zufallsgroessen.md": zufallsgroessen,
+    "stochastik/kombinatorik.md": kombinatorik,
     "geometrie/abstaende.md": abstaende,
     "geometrie/lage-ebenen.md": lage_ebenen,
     "geometrie/ebenen.md": ebenen,

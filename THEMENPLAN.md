@@ -16,8 +16,8 @@ Ein Themenblock entspricht ungefähr einer Doppelstunde: Erklärung, Formeln, ei
 
 | | Block | Datei | deckt ab (bettermarks-Übungen) |
 |---|---|---|---|
-| ⬜ 🔹 | Änderungsrate und Ableitung | `analysis/aenderungsrate-ableitung.md` | mittlere und lokale Änderungsrate, Differenzenquotient, Tangentengleichung, Ableitungsgraph grafisch bestimmen |
-| ⬜ 🔹 | Ableitungsregeln | `analysis/ableitungsregeln-grundlagen.md` | Potenzregel (auch negative und rationale Exponenten), Summen- und Faktorregel, höhere Ableitungen, Schnittwinkel von Graphen |
+| ✅ 🔹 | Änderungsrate und Ableitung | `analysis/aenderungsrate-ableitung.md` | mittlere und lokale Änderungsrate, Differenzenquotient, Tangentengleichung, Ableitungsgraph grafisch bestimmen |
+| ✅ 🔹 | Ableitungsregeln | `analysis/ableitungsregeln-grundlagen.md` | Potenzregel (auch negative und rationale Exponenten), Summen- und Faktorregel, höhere Ableitungen, Schnittwinkel von Graphen |
 | ✅ 🔹 | Monotonie und Extrempunkte | `analysis/monotonie-extrempunkte.md` | Monotonie über $f'$, Monotonie am Graphen von $f'$ ablesen, hinreichende Kriterien, Sattelpunkt |
 | ✅ 🔹 | Krümmung und Wendepunkte | `analysis/kruemmung-wendepunkte.md` | Krümmung und $f''$, Wendestellen mit $f''$ und $f'''$, Wendetangente |
 
@@ -57,17 +57,17 @@ Ein Themenblock entspricht ungefähr einer Doppelstunde: Erklärung, Formeln, ei
 | | Block | Datei | deckt ab (bettermarks-Übungen) |
 |---|---|---|---|
 | ✅ | **Q3.1** Bedingte Wahrscheinlichkeit | `stochastik/bedingte-wahrscheinlichkeit.md` | Vierfeldertafel, Baumdiagramm, Bayes, Unabhängigkeit (bei bettermarks 11–13 nicht enthalten) |
-| ⬜ | **Q3.1** Kombinatorik | `stochastik/kombinatorik.md` | Zählprinzip, Binomialkoeffizient, Ziehen ohne Zurücklegen |
-| ⬜ | **Q3.1** Zufallsgrößen | `stochastik/zufallsgroessen.md` | Wahrscheinlichkeitsverteilung, Erwartungswert, faire Spiele, Varianz und Standardabweichung |
-| ⬜ | **Q3.2** Binomialverteilung | `stochastik/binomialverteilung.md` | Bernoulli-Formel, kumulierte Wahrscheinlichkeiten, $\mu$ und $\sigma$ |
-| ⬜ | **Q3.2** Prognose- und Konfidenzintervalle | `stochastik/intervalle.md` | Sigma-Regeln, Prognoseintervall, Verträglichkeit von Stichproben, Konfidenzintervall |
-| ⬜ | **Q3.2** Normalverteilung | `stochastik/normalverteilung.md` | Glockenkurve als Dichte, Kennwerte ablesen, Wahrscheinlichkeiten berechnen |
+| ✅ | **Q3.1** Kombinatorik | `stochastik/kombinatorik.md` | Zählprinzip, Binomialkoeffizient, Ziehen ohne Zurücklegen |
+| ✅ | **Q3.1** Zufallsgrößen | `stochastik/zufallsgroessen.md` | Wahrscheinlichkeitsverteilung, Erwartungswert, faire Spiele, Varianz und Standardabweichung |
+| ✅ | **Q3.2** Binomialverteilung | `stochastik/binomialverteilung.md` | Bernoulli-Formel, kumulierte Wahrscheinlichkeiten, $\mu$ und $\sigma$ |
+| ✅ | **Q3.2** Prognose- und Konfidenzintervalle | `stochastik/intervalle.md` | Sigma-Regeln, Prognoseintervall, Verträglichkeit von Stichproben, Konfidenzintervall |
+| ✅ | **Q3.2** Normalverteilung | `stochastik/normalverteilung.md` | Glockenkurve als Dichte, Kennwerte ablesen, Wahrscheinlichkeiten berechnen |
 
 ## Q4 – Funktionenscharen
 
 | | Block | Datei | deckt ab (bettermarks-Übungen) |
 |---|---|---|---|
-| ⬜ | **Q4.1** Funktionenscharen | `analysis/funktionenscharen.md` | Extrem- und Wendepunkte in Abhängigkeit vom Parameter, Ortskurven, Parameter bestimmen |
+| ✅ | **Q4.1** Funktionenscharen | `analysis/funktionenscharen.md` | Extrem- und Wendepunkte in Abhängigkeit vom Parameter, Ortskurven, Parameter bestimmen |
 
 ## Bei bettermarks, aber nicht im Erlass (⚠)
 
