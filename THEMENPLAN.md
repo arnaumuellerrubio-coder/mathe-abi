@@ -62,6 +62,7 @@ Ein Themenblock entspricht ungefähr einer Doppelstunde: Erklärung, Formeln, ei
 | ✅ | **Q3.2** Binomialverteilung | `stochastik/binomialverteilung.md` | Bernoulli-Formel, kumulierte Wahrscheinlichkeiten, $\mu$ und $\sigma$ |
 | ✅ | **Q3.2** Prognose- und Konfidenzintervalle | `stochastik/intervalle.md` | Sigma-Regeln, Prognoseintervall, Verträglichkeit von Stichproben, Konfidenzintervall |
 | ✅ | **Q3.2** Normalverteilung | `stochastik/normalverteilung.md` | Glockenkurve als Dichte, Kennwerte ablesen, Wahrscheinlichkeiten berechnen |
+| ✅ | **Q3.2** Hypothesentests (LK) | `stochastik/hypothesentests.md` | Null- und Gegenhypothese, ein- und zweiseitige Tests, Ablehnungsbereich, Fehler 1. und 2. Art |
 
 ## Q4 – Funktionenscharen
 
@@ -79,6 +80,5 @@ Diese Themen kommen erst nach den Erlass-Themen dran, falls überhaupt:
 
 ## Noch abzuklären
 
-- **Q3.2 Hypothesentests:** Ob sie zu Q3.2 gehören (bei bettermarks fehlen sie), sollte jemand bei der Lehrkraft nachfragen.
-- **Grund- oder Leistungskurs:** Je nach Kurs kommen weitere Inhalte dazu. Welcher Kurs gilt, sollte jemand bei der Lehrkraft nachfragen.
+- **Leistungskurs:** Die Sammlung ist für den Mathe-LK. Weitere LK-Inhalte über den Erlass hinaus bei der Lehrkraft erfragen.
 - **3D-Skizzen:** Für Q2.2/Q2.3 wären Skizzen im Raum hilfreich. Das ist aufwendiger und kommt später.

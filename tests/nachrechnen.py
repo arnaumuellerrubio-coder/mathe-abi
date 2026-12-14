@@ -1617,7 +1617,16 @@ def zufallsgroessen():
     return r
 
 
+from functools import lru_cache
+
+
 def binom_pdf(n, p, k):
+    vert = _binom_vert(n, F(p))
+    return vert[k] if 0 <= k <= n else F(0)
+
+
+@lru_cache(maxsize=None)
+def _binom_vert(n, p):
     """Exakt durch Auszählen der Pfade per Rekursion (nicht über die Bernoulli-Formel)."""
     # Verteilung schrittweise aufbauen: nach jedem Versuch Treffer oder Niete
     vert = [F(1)]
@@ -1627,11 +1636,22 @@ def binom_pdf(n, p, k):
             neu[i] += w * (1 - p)
             neu[i + 1] += w * p
         vert = neu
-    return vert[k] if 0 <= k <= n else F(0)
+    return tuple(vert)
+
+
+@lru_cache(maxsize=None)
+def _binom_kum(n, p):
+    kum, s = [], F(0)
+    for w in _binom_vert(n, p):
+        s += w
+        kum.append(s)
+    return tuple(kum)
 
 
 def binom_cdf(n, p, k):
-    return sum((binom_pdf(n, p, i) for i in range(0, k + 1)), F(0))
+    if k < 0:
+        return F(0)
+    return _binom_kum(n, F(p))[min(k, n)]
 
 
 def binomialverteilung():
@@ -1909,7 +1929,52 @@ def ableitungsregeln_grundlagen():
     return r
 
 
+def hypothesentests():
+    r = {}
+    ge = lambda n, p, k: 1 - binom_cdf(n, p, k - 1)          # P(X >= k)
+
+    def rechts(n, p, a):
+        k = min(k for k in range(n + 2) if ge(n, p, k) <= a)
+        assert ge(n, p, k - 1) > a
+        return k
+
+    def links(n, p, a):
+        k = max(k for k in range(-1, n + 1) if (binom_cdf(n, p, k) if k >= 0 else 0) <= a)
+        assert binom_cdf(n, p, k + 1) > a
+        return k
+
+    n, p = 100, F(1, 10)
+    k = rechts(n, p, F(5, 100))
+    assert round(float(ge(n, p, k - 1)), 4) == 0.0726
+    r["beispiel"] = {"k": F(k), "alpha_echt": ge(n, p, k)}
+
+    r["hypothesen"] = {"p0_a": F(3, 10), "p0_b": F(1, 6), "p0_c": F(1, 2)}
+
+    n, p = 50, F(6, 10)
+    k = links(n, p, F(5, 100))
+    assert round(float(binom_cdf(n, p, k)), 4) == 0.0314 and round(float(binom_cdf(n, p, k + 1)), 4) == 0.0573
+    r["linksseitig"] = {"k": F(k), "abgelehnt": 24 <= k}
+
+    n, p = 80, F(1, 4)
+    k = rechts(n, p, F(5, 100))
+    assert round(float(ge(n, p, k - 1)), 4) == 0.0805 and round(float(ge(n, p, k)), 4) == 0.0499
+    r["rechtsseitig"] = {"k": F(k), "beta": binom_cdf(n, F(35, 100), k - 1)}
+
+    n, p = 200, F(1, 2)
+    kl, kr = links(n, p, F(25, 1000)), rechts(n, p, F(25, 1000))
+    assert round(float(binom_cdf(n, p, kl)), 4) == 0.02 and round(float(binom_cdf(n, p, kl + 1)), 4) == 0.028
+    r["zweiseitig"] = {"links": F(kl), "rechts": F(kr), "alpha_echt": binom_cdf(n, p, kl) + ge(n, p, kr)}
+
+    n, p = 100, F(6, 10)
+    k1, k5 = rechts(n, p, F(1, 100)), rechts(n, p, F(5, 100))
+    assert round(float(ge(n, p, k1)), 4) == 0.0084 and round(float(ge(n, p, k5)), 4) == 0.0398
+    r["medikament"] = {"k_1": F(k1), "beta_1": binom_cdf(n, F(3, 4), k1 - 1),
+                       "k_5": F(k5), "beta_5": binom_cdf(n, F(3, 4), k5 - 1)}
+    return r
+
+
 RECHNUNGEN = {
+    "stochastik/hypothesentests.md": hypothesentests,
     "analysis/ableitungsregeln-grundlagen.md": ableitungsregeln_grundlagen,
     "analysis/aenderungsrate-ableitung.md": aenderungsrate_ableitung,
     "analysis/funktionenscharen.md": funktionenscharen,
