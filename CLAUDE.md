@@ -12,10 +12,12 @@
   - Pro Block: Erklärung → Formeln (`.formeln`) → Beispiel (`.beispiel`) → `## Aufgaben`
   - Pro Aufgabe: `### Titel {#id .basis|.mittel|.abi [.unsicher]}` mit `#### Hinweis` / `#### Lösungsweg` / `#### Ergebnis`
 - `js/inhalt.js`: Markdown/Front-Matter-Parser, Formel-Schutz vor marked, Warnungen für Autoren, Register für Zeichner und Aufgaben-Erweiterungen
+- `inhalte/abi/*.md`: Abi-Training. Abgewandelte Abi-Aufgaben (eigene Texte und Zahlen, Aufbau wie IQB-Poolaufgaben), Kopf mit `sachgebiet`, `teil`, `hilfsmittel`, `be`, `themen` (Block-IDs → Knopf „Abi-Aufgabe starten“ auf diesen Themenseiten), optional `vorlage` (IQB-Code). Liste in `index.json` unter `abitraining`. Jedes Thema soll mindestens eine Abi-Aufgabe haben
+- `inhalte/altklausuren.json`: Liste der IQB-Originalaufgaben (LK) für die Seite `#/altklausuren`. Die PDFs werden nur verlinkt, nicht mitveröffentlicht (Lizenz unklar). Der lokale Ordner `altklausuren/` steht in `.gitignore`
 - `js/zeichnen.js`: ```` ```baum ```` und ```` ```vierfeldertafel ```` als SVG/HTML im Browser
 - `js/graph.js`: ```` ```graph ```` für Funktionsgraphen (eigener Term-Parser, kein `eval`)
 - `THEMENPLAN.md`: alle geplanten Blöcke nach Erlass Q1.1–Q4.1, Inhalte aus den bettermarks-Übungstiteln; Status dort pflegen
-- `js/app.js`: Startseite, Themenseite, Suche, Fortschritt, Hash-Routing (`#/thema/<id>[/<anker>]`, `#/suche/<q>`, `#/trainer/…`)
+- `js/app.js`: Startseite, Themenseite, Suche, Fortschritt, Hash-Routing (`#/thema/<id>[/<anker>]`, `#/abi[/<sachgebiet>]`, `#/altklausuren[/<gebiet>/<teil>]`, `#/suche/<q>`, `#/trainer/…`); Menü: Kopfleiste (Laptop), Tab-Leiste unten (Handy), Seitenleiste/Schublade mit allen Themen
 - `js/kern.js`, `js/trainer.js`, `themen/`: Zufallstrainer (Generatoren) aus der ersten Version, als Zusatz auf der Startseite
 
 ## Regeln
@@ -24,7 +26,7 @@
 - Lange Formelketten mit `\begin{aligned}` umbrechen; auf 375 px Breite prüfen, dass nichts seitlich scrollt. Vorzeichentabellen hochkant (Zeile pro Intervall), nicht quer. Spaltenvektoren (`pmatrix`): höchstens zwei Vektoren bzw. eine Vektorgleichung pro Formelzeile.
 - Aufgaben-IDs nie umbenennen: Sie sind die Schlüssel für den gespeicherten Fortschritt.
 - Apple-Pencil-Schreibfläche ist geplant: als Aufgaben-Erweiterung (`MatheBuch.registriereAufgabenErweiterung`) in eigener Datei, vor `app.js` eingebunden, Zeichnungen lokal unter `<block>/<aufgabe>` speichern.
-- Keine Aufgabentexte aus bettermarks oder Schulbüchern übernehmen; nur eigene Aufgaben.
+- Keine Aufgabentexte aus bettermarks, Schulbüchern oder Original-Abis übernehmen; nur eigene Aufgaben. Abi-Training darf Aufbau und Anforderungen einer Poolaufgabe nachbilden, aber mit neuem Kontext, neuen Zahlen und eigenem Wortlaut.
 
 ## Starten und prüfen
 - Lokal: `python3 -m http.server 8123` → http://localhost:8123 (auch in `.claude/launch.json`); per `file://` laden die Inhalte nicht

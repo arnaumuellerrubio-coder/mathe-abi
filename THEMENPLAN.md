@@ -70,6 +70,27 @@ Ein Themenblock entspricht ungefähr einer Doppelstunde: Erklärung, Formeln, ei
 |---|---|---|---|
 | ✅ | **Q4.1** Funktionenscharen | `analysis/funktionenscharen.md` | Extrem- und Wendepunkte in Abhängigkeit vom Parameter, Ortskurven, Parameter bestimmen |
 
+## Abi-Training (`inhalte/abi/`)
+
+Abgewandelte Abi-Aufgaben im Stil der IQB-Poolaufgaben (Leistungskurs). Jedes Thema oben gehört zu mindestens einer Abi-Aufgabe (Kopfzeile `themen:`).
+
+| | Aufgabe | Datei | Teil | Vorlage (IQB) |
+|---|---|---|---|---|
+| ✅ | Teil A Analysis | `abi/abi-teil-a-analysis.md` | A | 2025 Analysis A AG1 |
+| ✅ | Biber an der Lahn | `abi/abi-biber.md` | B · WTR | 2024 Analysis WTR 1 |
+| ✅ | Schar kubischer Funktionen | `abi/abi-schar.md` | B · WTR | 2025 Analysis WTR 1 |
+| ✅ | Downloads einer App | `abi/abi-downloads.md` | B · WTR | 2024 Analysis WTR 2 |
+| ✅ | Wirkstoff im Blut | `abi/abi-medikament.md` | B · WTR | – |
+| ✅ | Tunnel unter der Bahn | `abi/abi-bruecke.md` | B · WTR | – |
+| ✅ | Teil A Geometrie | `abi/abi-teil-a-geometrie.md` | A | – |
+| ✅ | Quadratische Pyramide | `abi/abi-pyramide.md` | B · WTR | 2024 AG/LA (A2) WTR 1 |
+| ✅ | Drohnen über einem Hang | `abi/abi-drohnen.md` | B · WTR | – |
+| ✅ | Teil A Stochastik | `abi/abi-teil-a-stochastik.md` | A | – |
+| ✅ | Fitnessstudio | `abi/abi-fitness.md` | B · WTR | 2024 Stochastik WTR 1 |
+| ✅ | Apfelernte | `abi/abi-aepfel.md` | B · WTR | – |
+
+**Ideen für weitere:** CAS-Varianten, Funktionenschar mit Ortskurve, Integralfunktion, Konfidenzintervall mit genauer Methode, Schattenwurf/Spiegelung in der Geometrie.
+
 ## Bei bettermarks, aber nicht im Erlass (⚠)
 
 Diese Themen kommen erst nach den Erlass-Themen dran, falls überhaupt:

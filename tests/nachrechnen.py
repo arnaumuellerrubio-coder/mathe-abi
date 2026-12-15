@@ -1973,7 +1973,354 @@ def hypothesentests():
     return r
 
 
+
+# --------------------------------------------------------------------------
+# Abi-Training (inhalte/abi/*.md)
+# --------------------------------------------------------------------------
+
+import math as _m
+
+
+def _d(x, stellen=12):
+    """Gleitkommazahl -> Bruch (für gerundet geprüfte Werte)."""
+    return F(round(x, stellen))
+
+
+def _ableitung_num(f, x, h=1e-6):
+    return (f(x + h) - f(x - h)) / (2 * h)
+
+
+def _integral_num(f, a, b, n=20000):
+    """Simpson, unabhängig von den Stammfunktionen im Text."""
+    h = (b - a) / n
+    s = f(a) + f(b) + sum((4 if i % 2 else 2) * f(a + i * h) for i in range(1, n))
+    return s * h / 3
+
+
+def _bisektion(g, a, b, n=200):
+    ga = g(a)
+    for _ in range(n):
+        m = (a + b) / 2
+        if (g(m) > 0) == (ga > 0):
+            a, ga = m, g(m)
+        else:
+            b = m
+    return (a + b) / 2
+
+
+def abi_biber():
+    r = {}
+    f = lambda x: 6 / (1 + _m.exp(-x))
+    r["1a"] = {"lim_minus": _d(f(-60), 9), "lim_plus": _d(f(60), 9)}
+    r["1b"] = {"m": _d((f(1) - f(-1)) / 2), "f'(0)": _d(_ableitung_num(f, 0), 6)}
+    fs = lambda x: _ableitung_num(f, x)
+    sym = all(abs(fs(-x) - fs(x)) < 1e-6 for x in (0.3, 1.1, 2.7, 4.0))
+    r["1c"] = {"achsensymmetrisch": sym, "y_H": _d(max(fs(k / 100) for k in range(-300, 301)), 6)}
+    Fst = lambda x: 6 * x + 6 * _m.log(1 + _m.exp(-x))
+    assert all(abs(_ableitung_num(Fst, x) - f(x)) < 1e-6 for x in (-3, -0.5, 0, 1.2, 4))
+    r["1d"] = {"F(0)": _d(Fst(0))}
+    from decimal import localcontext
+    with localcontext() as ctx:
+        ctx.prec = 60
+        Fdez = lambda x: 6 * x + 6 * (1 + (-x).exp()).ln()
+        r["1e"] = {"schneidet": any(Fdez(Decimal(x) / 10) <= 0 for x in range(-400, 401))}
+    r["1f"] = {"I(2)": _d(_integral_num(f, -2, 2), 9)}
+    w = lambda x: 50 / (1 + 4 * _m.exp(-0.3 * x))
+    r["2a"] = {"w(0)": _d(w(0)), "x_40": _d(_bisektion(lambda x: w(x) - 40, 0, 50))}
+    ws0 = _ableitung_num(w, 0)
+    r["2b"] = {"w'(0)": _d(ws0, 6), "t(5)": _d(w(0) + 5 * ws0, 5), "w(5)": _d(w(5))}
+    # 2c/2d: Gleichungssystem aus (1)-(3) unabhängig lösen
+    a = 60                       # Grenzwert für x -> oo
+    b = F(a, 20) - 1             # (1)
+    c = _bisektion(lambda c: a / (1 + float(b) * _m.exp(-10 * c)) - 45, 0.001, 5)
+    r["2c"] = {"Startwert": F(a) / (1 + b), "Grenze": F(a)}
+    r["2d"] = {"a": F(a), "b": b, "c": _d(c)}
+    return r
+
+
+def abi_schar():
+    r = {}
+    fa = lambda a: poly(2 * a, -3 * a, 0, 1)          # x^3 - 3ax + 2a
+    a = next(a for a in range(-10, 11) if wert(fa(a), 0) == 6)
+    r["a"] = {"a": F(a)}
+    w = [x for x in nullstellen(abl(abl(fa(3))))]
+    assert w == [0] and wert(abl(abl(abl(fa(3)))), 0) != 0
+    r["b"] = {"x_W": w[0], "y_W_3": wert(fa(3), w[0])}
+    # c) Integral linear in a: I(a) = I(0) + a*(I(1) - I(0))
+    I0, I1 = integral(fa(0), 0, 2), integral(fa(1), 0, 2)
+    r["c"] = {"a": -I0 / (I1 - I0)}
+    f = fa(3)
+    xs = [_m.sqrt(3), -_m.sqrt(3)]
+    fl = lambda x: x ** 3 - 9 * x + 6
+    fs = lambda x: 3 * x * x - 9
+    xh = [x for x in xs if fs(x - 1e-3) > 0 > fs(x + 1e-3)][0]
+    xt = [x for x in xs if fs(x - 1e-3) < 0 < fs(x + 1e-3)][0]
+    r["d"] = {"x_H": _d(xh), "y_H": _d(fl(xh)), "y_T": _d(fl(xt))}
+    # e) Tangente in P(2|f(2)) selbst bestimmen, Schnittpunkte der Differenz
+    m = wert(abl(f), 2)
+    t = poly(wert(f, 2) - 2 * m, m)
+    diff = [x - y for x, y in zip(f, t + [F(0)] * (len(f) - len(t)))]
+    assert mal(mal(poly(-2, 1), poly(-2, 1)), poly(4, 1)) == diff
+    q = [x for x in nullstellen(diff) if x != 2]
+    r["e"] = {"x_Q": q[0], "y_Q": wert(f, q[0])}
+    r["f"] = {"A": abs(integral(diff, q[0], 2))}
+    return r
+
+
+def abi_downloads():
+    r = {}
+    k = poly(0, 0, 36, -4)
+    r["a"] = {"m": (wert(k, 3) - wert(k, 1)) / 2}
+    e = [(x, art) for x, art, y in extrema(k) if 0 < x < 9]
+    (tmax, art), = e
+    assert art == "H"
+    r["b"] = {"t_max": tmax, "k_max": wert(k, tmax)}
+    (tw,) = [x for x in nullstellen(abl(abl(k))) if 0 < x < 9]
+    r["c"] = {"t_W": tw, "k'(3)": wert(abl(k), tw)}
+    N = integral(k, 0, 9)
+    r["d"] = {"N": N, "mittel": N / 9}
+    kf = lambda t: -4 * t ** 3 + 36 * t ** 2
+    r["e"] = {"t_halb": _d(_bisektion(lambda t: _integral_num(kf, 0, t, 400) - float(N) / 2, 0.1, 8.9))}
+    t1 = _bisektion(lambda t: kf(t) - 300, 0, 6)
+    t2 = _bisektion(lambda t: kf(t) - 300, 6, 9)
+    r["f"] = {"t1": _d(t1), "t2": _d(t2), "Dauer": _d(t2 - t1)}
+    # g) m(t) = a t^3 + b t^2, m'(5) = 0, m(5) = 250  -> LGS
+    a, b = loese_lgs([[F(75), F(10)], [F(125), F(25)]], [F(0), F(250)])
+    m = poly(0, 0, b, a)
+    (ende,) = [x for x in nullstellen(m) if x > 0]
+    r["g"] = {"a": a, "b": b, "N2": integral(m, 0, ende)}
+    return r
+
+
+def abi_medikament():
+    r = {}
+    c = lambda t: 20 * t * _m.exp(-0.5 * t)
+    ts = [k / 1000 for k in range(0, 14001)]
+    tmax = max(ts, key=c)
+    r["a"] = {"t_max": F(round(tmax, 2)), "c_max": _d(c(tmax), 4)}
+    cs = lambda t: _ableitung_num(c, t)
+    tw = min(ts[1:], key=cs)
+    r["b"] = {"t_W": F(round(tw, 2)), "c'(4)": _d(cs(4))}
+    r["c"] = {"t1": _d(_bisektion(lambda t: c(t) - 5, 0, 2)), "t2": _d(_bisektion(lambda t: c(t) - 5, 2, 20))}
+    Cst = lambda t: (-40 * t - 80) * _m.exp(-0.5 * t)
+    assert all(abs(_ableitung_num(Cst, t) - c(t)) < 1e-5 for t in (0.5, 2, 7))
+    r["d"] = {"Mittelwert": _d(_integral_num(c, 0, 8) / 8)}
+    r["e"] = {"lim": _d(c(200), 9), "t_1mg": _d(_bisektion(lambda t: c(t) - 1, 4, 40))}
+    k = 20 / (2 * _m.exp(-1))
+    ck = lambda t: k * t * _m.exp(-0.5 * t)
+    assert abs(max(ck(t) for t in ts) - 20) < 1e-6
+    r["f"] = {"t_max_k": F(round(max(ts, key=ck), 2)), "k": _d(k)}
+    return r
+
+
+def abi_bruecke():
+    r = {}
+    # f(x) = a x^2 + c mit f(0) = 5, f(10) = 0
+    c = F(5)
+    a = -c / 100
+    f = poly(c, 0, a)
+    r["a"] = {"a": a, "c": c}
+    r["b"] = {"A": integral(f, -10, 10)}
+    m = wert(abl(f), 10)
+    r["c"] = {"f'(10)": m, "alpha": _d(_m.degrees(_m.atan(abs(float(m)))))}
+    A = lambda u: 2 * u * float(wert(f, F(u)))
+    us = [k / 10000 for k in range(1, 100000)]
+    u = max(us, key=A)
+    r["d"] = {"u": _d(u, 3), "Hoehe": c + a * F(100, 3),   # f(u) mit u^2 = 100/3
+              "A_max": _d(A(_m.sqrt(100 / 3))), "Anteil": _d(100 * A(_m.sqrt(100 / 3)) / float(integral(f, -10, 10)))}
+    assert abs(u - _m.sqrt(100 / 3)) < 1e-3
+    xs = _bisektion(lambda x: float(wert(f, F(x))) - 3, 0, 10)
+    r["e"] = {"x_S": _d(xs), "A_oben": _d(_integral_num(lambda x: float(wert(f, F(x))) - 3, -xs, xs, 2000))}
+    return r
+
+
+def abi_teil_a_analysis():
+    r = {}
+    fa = lambda a: (lambda x: 2 * x * _m.exp(-a * x * x))
+    st = {round(_ableitung_num(fa(a), 0), 6) for a in (0.5, 1, 2, 7)}
+    (s0,) = st
+    sym = all(abs(fa(a)(-x) + fa(a)(x)) < 1e-12 for a in (0.5, 3) for x in (0.4, 1.7))
+    r["schar"] = {"f'(0)": F(s0), "punktsymmetrisch": sym}
+    b = next(b for b in range(1, 20) if integral(poly(0, 2), 0, b) == 9)
+    r["integral"] = {"I": integral(poly(1, -2, 3), 0, 2), "b": F(b)}
+    fs = mal(mal(poly(-1, 1), poly(-1, 1)), poly(2, 1))
+    stamm_f = [F(0)] + [k / (i + 1) for i, k in enumerate(fs)]
+    e = {art: x for x, art, y in extrema(stamm_f)}
+    r["ableitung"] = {"x_T": e["T"], "x_S": e["S"]}
+    g = lambda x: _m.exp(2 * x - 2)
+    mm = _ableitung_num(g, 1)
+    n = g(1) - mm
+    r["tangente"] = {"m": _d(mm, 6), "n": _d(n, 6), "x_0": _d(-n / mm, 6)}
+    return r
+
+
+def abi_pyramide():
+    r = {}
+    A, B, C, D, S, O = (-4, -4, 0), (4, -4, 0), (4, 4, 0), (-4, 4, 0), (0, 0, 3), (0, 0, 0)
+    sub = lambda p, q: tuple(F(x) - F(y) for x, y in zip(p, q))
+    flaeche = lambda p, q, s: _m.sqrt(float(betrag2(kreuz(sub(q, p), sub(s, p))))) / 2
+    O_ges = flaeche(A, B, C) + flaeche(A, C, D) + sum(flaeche(p, q, S) for p, q in ((A, B), (B, C), (C, D), (D, A)))
+    r["a"] = {"O": _d(O_ges, 9)}
+    r["b"] = {"V": F(1, 3) * 64 * S[2]}
+    ecken = {A, B, C, D}
+    def symmetrisch(n, d):
+        n = tuple(F(x) for x in n)
+        def spiegel(p):
+            k = 2 * (skalar(n, p) - d) / betrag2(n)
+            return tuple(F(x) - k * y for x, y in zip(p, n))
+        return skalar(n, S) == d and {tuple(spiegel(p)) for p in ecken} == {tuple(map(F, p)) for p in ecken}
+    sym = [i for i, (n, d) in enumerate((((1, -1, 0), 0), ((1, 0, 1), 3), ((0, 1, -1), 0)), 1) if symmetrisch(n, d)]
+    (nr,) = sym
+    r["c"] = {"Symmetrieebene": F(nr)}
+    n = kreuz(sub(C, D), sub(S, D))
+    g = max(abs(x) for x in n)
+    from math import gcd
+    t = 0
+    for x in n: t = gcd(t, int(x))
+    n = tuple(x / t for x in n)
+    if n[2] < 0: n = tuple(-x for x in n)
+    dE = skalar(n, C)
+    assert skalar(n, S) == dE and skalar(n, D) == dE
+    r["d"] = {"d": dE}
+    r["e"] = {"alpha": _d(_m.degrees(_m.acos(float(abs(n[2])) / _m.sqrt(float(betrag2(n))))))}
+    k = dE / betrag2(n)
+    Fp = tuple(k * x for x in n)
+    r["f"] = {"d": abs(skalar(n, O) - dE) / F(5), "F_y": Fp[1], "F_z": Fp[2]}
+    assert betrag2(n) == 25
+    u, v = sub(S, A), sub(D, B)
+    nn = kreuz(u, v)
+    # windschief: nicht parallel und Abstand > 0
+    dist = abs(float(skalar(sub(B, A), nn))) / _m.sqrt(float(betrag2(nn)))
+    r["g"] = {"windschief": any(x != 0 for x in nn) and dist > 1e-9, "d": _d(dist)}
+    return r
+
+
+def abi_drohnen():
+    r = {}
+    n, dE = (1, 2, 2), 24
+    r["a"] = {"S_x": F(dE, n[0]), "S_y": F(dE, n[1]), "S_z": F(dE, n[2])}
+    P, v = (4, 2, 11), (2, -2, -1)
+    nb = _m.sqrt(betrag2(n))
+    r["b"] = {"v": _d(_m.sqrt(betrag2(v)) * 10), "d": _d(abs(skalar(n, P) - dE) / nb)}
+    t = F(dE - skalar(n, P), skalar(n, v))
+    Dp = tuple(p + t * x for p, x in zip(P, v))
+    r["c"] = {"t_D": t, "D_z": Dp[2]}
+    r["d"] = {"phi": _d(_m.degrees(_m.asin(abs(skalar(n, v)) / (nb * _m.sqrt(betrag2(v))))))}
+    # Abstand 1 LE vor dem Aufprall: (n·X(t) - d)/|n| = 1
+    tP = F(dE + int(nb) - skalar(n, P), skalar(n, v))
+    r["e"] = {"t_P": tP, "P_z": P[2] + tP * v[2]}
+    Q, w = (10, 0, 4), (0, 2, 1)
+    nn = kreuz(v, w)
+    PQ = tuple(F(a) - F(b) for a, b in zip(Q, P))
+    dist = abs(float(skalar(PQ, nn))) / _m.sqrt(float(betrag2(nn)))
+    r["f"] = {"windschief": dist > 1e-9 and any(x != 0 for x in nn), "d": _d(dist), "d_m": _d(dist * 10)}
+    s = F(dE - skalar(n, Q), skalar(n, w))
+    r["g"] = {"s_L": s, "L_z": Q[2] + s * w[2]}
+    return r
+
+
+def abi_teil_a_geometrie():
+    r = {}
+    A, B, C = (1, 2, 0), (3, -1, 2), (0, 4, 1)
+    Dp = tuple(a + c - b for a, b, c in zip(A, B, C))
+    r["parallelogramm"] = {"D_x": F(Dp[0]), "D_y": F(Dp[1]), "D_z": F(Dp[2]),
+                           "AB^2": F(betrag2(tuple(b - a for a, b in zip(A, B))))}
+    a, b, c = (1, 2, -1), (2, 0, 1), (4, 4, -1)
+    rr, ss = loese_lgs([[a[0], b[0]], [a[1], b[1]]], [c[0], c[1]])
+    assert rr * a[2] + ss * b[2] == c[2]
+    r["linearkombination"] = {"r": rr, "s": ss}
+    St, u = (1, 0, 2), (2, 1, -2)
+    def auf(p):
+        t = F(p[0] - St[0], u[0])
+        return all(St[i] + t * u[i] == p[i] for i in range(3))
+    r["punktprobe"] = {"P_auf_g": auf((5, 2, -2)), "Q_auf_g": auf((3, 1, 1))}
+    # (k,2,-1)·(3,k,4) = 5k - 4 ist linear in k
+    f = lambda k: skalar((k, 2, -1), (3, k, 4))
+    k = -F(f(0)) / (f(1) - f(0))
+    assert f(k) == 0
+    r["orthogonal"] = {"k": k}
+    return r
+
+
+def _binom_cdf_f(n, p, k):
+    from math import comb
+    return sum(comb(n, i) * p ** i * (1 - p) ** (n - i) for i in range(0, k + 1))
+
+
+def abi_fitness():
+    r = {}
+    pJ, pP_J, pP_Jq = F("0.6"), F("0.75"), F("0.4")
+    pP = pJ * pP_J + (1 - pJ) * pP_Jq
+    r["1a"] = {"P(P)": pP}
+    r["1b"] = {"P_P(J)": pJ * pP_J / pP}
+    r["1c"] = {"E(X)": 30 * (1 - pP) + 45 * pP}
+    n = 1
+    while 1 - binom_cdf(n, F(2, 5), 4) < F(99, 100):
+        n += 1
+    r["1d"] = {"n": F(n)}
+    r["2a"] = {"p_0": F("0.7")}
+    k = next(k for k in range(141, 201) if 1 - binom_cdf(200, F(7, 10), k - 1) <= F(5, 100))
+    r["2b"] = {"k": F(k), "alpha_echt": _d(float(1 - binom_cdf(200, F(7, 10), k - 1)))}
+    r["2c"] = {"beta": _d(float(binom_cdf(200, F(4, 5), k - 1)))}
+    return r
+
+
+def abi_aepfel():
+    r = {}
+    from statistics import NormalDist
+    dichte = lambda m, s: (lambda x: _m.exp(-(x - m) ** 2 / (2 * s * s)) / (s * _m.sqrt(2 * _m.pi)))
+    P = lambda a, b: _integral_num(dichte(180, 20), a, b, 4000)
+    r["a"] = {"P1": _d(P(160, 200)), "P2": _d(P(220, 180 + 240)), "P3": _d(P(180 - 240, 150))}
+    sig = _bisektion(lambda s: _integral_num(dichte(180, s), 220, 180 + 20 * s, 4000) - 0.01, 5, 30)
+    assert abs(sig - 40 / NormalDist().inv_cdf(0.99)) < 1e-6
+    r["b"] = {"sigma": _d(sig)}
+    from math import comb
+    from itertools import combinations
+    kiste = [1] * 4 + [0] * 16
+    zahl = {}
+    for aus in combinations(range(20), 6):
+        s = sum(kiste[i] for i in aus)
+        zahl[s] = zahl.get(s, 0) + 1
+    alle = sum(zahl.values())
+    r["c"] = {"P_keiner": F(zahl[0], alle), "P_einer": F(zahl[1], alle)}
+    mu, s = 400 * 0.08, _m.sqrt(400 * 0.08 * 0.92)
+    r["d"] = {"unten": F(_m.ceil(mu - 1.96 * s)), "oben": F(_m.floor(mu + 1.96 * s))}
+    r["e"] = {"P": _d(float(binom_cdf(50, F(2, 25), 2)))}
+    h = 60 / 500
+    e = 1.96 * _m.sqrt(h * (1 - h) / 500)
+    r["f"] = {"unten": _d(h - e), "oben": _d(h + e), "verträglich": h - e <= 0.1 <= h + e}
+    return r
+
+
+def abi_teil_a_stochastik():
+    r = {}
+    from itertools import permutations, product
+    urne = "rrrbb"
+    zuege = list(permutations(range(5), 2))
+    r["urne"] = {"P(rr)": F(sum(urne[i] == urne[j] == "r" for i, j in zuege), len(zuege)),
+                 "P(verschieden)": F(sum(urne[i] != urne[j] for i, j in zuege), len(zuege))}
+    E = 0 * F("0.5") + 2 * F("0.4") + 10 * F("0.1")
+    r["gluecksrad"] = {"E": E, "fair": E == 2}
+    wuerfe = list(product("KZ", repeat=4))
+    r["bernoulli"] = {"P_genau2": F(sum(w.count("K") == 2 for w in wuerfe), len(wuerfe)),
+                      "P_mind1": F(sum("K" in w for w in wuerfe), len(wuerfe))}
+    pA, pB, pAB = F("0.4"), F("0.5"), F("0.2")
+    r["unabhaengig"] = {"unabhängig": pA * pB == pAB, "P(AuB)": pA + pB - pAB}
+    return r
+
 RECHNUNGEN = {
+    "abi/abi-pyramide.md": abi_pyramide,
+    "abi/abi-drohnen.md": abi_drohnen,
+    "abi/abi-teil-a-geometrie.md": abi_teil_a_geometrie,
+    "abi/abi-fitness.md": abi_fitness,
+    "abi/abi-aepfel.md": abi_aepfel,
+    "abi/abi-teil-a-stochastik.md": abi_teil_a_stochastik,
+    "abi/abi-schar.md": abi_schar,
+    "abi/abi-downloads.md": abi_downloads,
+    "abi/abi-medikament.md": abi_medikament,
+    "abi/abi-bruecke.md": abi_bruecke,
+    "abi/abi-teil-a-analysis.md": abi_teil_a_analysis,
+    "abi/abi-biber.md": abi_biber,
     "stochastik/hypothesentests.md": hypothesentests,
     "analysis/ableitungsregeln-grundlagen.md": ableitungsregeln_grundlagen,
     "analysis/aenderungsrate-ableitung.md": aenderungsrate_ableitung,

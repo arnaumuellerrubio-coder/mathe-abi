@@ -56,5 +56,23 @@
         "geometrie/abstaende.md"
       ]
     }
-  ]
+  ],
+  "abitraining": {
+    "titel": "Abi-Training",
+    "beschreibung": "Aufgaben wie im schriftlichen Abitur (Leistungskurs): lange Aufgaben mit Teilaufgaben und Bewertungseinheiten, dazu kurze Aufgaben ohne Hilfsmittel. Mit Hinweisen und vollständigen Lösungen.",
+    "aufgaben": [
+      "abi/abi-teil-a-analysis.md",
+      "abi/abi-biber.md",
+      "abi/abi-schar.md",
+      "abi/abi-downloads.md",
+      "abi/abi-medikament.md",
+      "abi/abi-bruecke.md",
+      "abi/abi-teil-a-geometrie.md",
+      "abi/abi-pyramide.md",
+      "abi/abi-drohnen.md",
+      "abi/abi-teil-a-stochastik.md",
+      "abi/abi-fitness.md",
+      "abi/abi-aepfel.md"
+    ]
+  }
 }

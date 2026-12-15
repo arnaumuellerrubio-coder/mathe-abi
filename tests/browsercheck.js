@@ -2,7 +2,8 @@
 // lädt jeden Block, deckt alle Lösungen auf und meldet, was bei der aktuellen Breite übersteht.
 (async () => {
   const idx = await (await fetch('inhalte/index.json', { cache: 'reload' })).json();
-  const ids = idx.bereiche.flatMap((b) => b.bloecke).map((f) => f.split('/').pop().replace('.md', ''));
+  const ids = [...idx.bereiche.flatMap((b) => b.bloecke), ...((idx.abitraining || {}).aufgaben || [])]
+    .map((f) => f.split('/').pop().replace('.md', ''));
   const bericht = {};
   for (const id of ids) {
     location.hash = '#/thema/' + id;

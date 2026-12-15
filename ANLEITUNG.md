@@ -182,7 +182,32 @@ python3 tests/nachrechnen.py
 
 Das Skript meldet Abweichungen (✗) und fehlende Teile (⚠).
 
-## 9. Ansehen und testen
+## 9. Abi-Aufgaben (Abi-Training)
+
+Abi-Aufgaben liegen in `inhalte/abi/` und stehen in `inhalte/index.json` unter `"abitraining"` → `"aufgaben"`. Sie haben dasselbe Format wie ein Themenblock, mit ein paar Zusatzangaben im Kopf:
+
+```
+---
+titel: Biber an der Lahn
+untertitel: Logistisches Wachstum – e-Funktion, Symmetrie, Stammfunktion
+sachgebiet: analysis
+teil: B
+hilfsmittel: WTR
+be: 40
+zeit: ca. 80 min
+themen: e-funktion, wachstum-zerfall, funktionenscharen
+vorlage: 2024MerhoehtBAnalysisWTR1
+---
+```
+
+- **sachgebiet:** `analysis`, `geometrie`, `lineare-algebra` oder `stochastik`
+- **teil:** `A` (ohne Hilfsmittel) oder `B` (mit Hilfsmitteln, dann `hilfsmittel: WTR` oder `CAS`)
+- **themen:** Dateinamen der Themenblöcke ohne `.md`. Auf jeder dieser Themenseiten erscheint dann der Knopf „Abi-Aufgabe starten“.
+- **vorlage:** optional, der Code einer IQB-Poolaufgabe, an der sich die Aufgabe orientiert. Die Seite verlinkt dann das Original. Texte und Zahlen müssen trotzdem selbst geschrieben sein.
+
+Statt „Worum geht's“ gibt es meist nur einen Abschnitt `## Material` mit Sachkontext und Funktion. Die Teilaufgaben heißen z. B. `### 1a) Nullstellen · 3 BE {#1a .abi}` – alle mit `.abi`.
+
+## 10. Ansehen und testen
 
 Im Projektordner einen kleinen Webserver starten:
 
